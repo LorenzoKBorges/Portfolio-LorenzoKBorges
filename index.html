@@ -16,7 +16,7 @@
         data-agents="9"
         data-max-wait="10"
         data-colors="#762B82,#E2C9AB,#E5E5E5,#9236A1,#C9A27E,#5E2269"
-        data-exclude=".ver-sistemas, .hero-cursors, .bg-fx, .olhos-fx, .modal"
+        data-exclude=".ver-sistemas, .hero-cursors, .bg-fx, .olhos-fx, .bn-veu, .bn-nucleo, .bn-camada, .modal"
         data-label-agents="construtores"
         data-label-layers="camadas"
         data-label-skip="Mostrar tudo"></script>
@@ -203,6 +203,7 @@
                 <span class="section-index">03</span>
                 <h2 class="section-title">Sobre mim</h2>
             </div>
+
             <div class="about">
                 <div class="about-text">
                     <p class="about-big">Sou uma pessoa movida pela vontade de aprender e crescer dentro dos meus próprios princípios.</p>
@@ -211,6 +212,8 @@
                     <ul class="about-tags">
                         <li>Xadrez</li><li>Coup</li><li>Jogos de cartas</li><li>Vôlei</li><li>Natação</li>
                     </ul>
+                    <!-- Ver mais: a página quebra, os pedaços caem no buraco negro e abre o Sobre mim em 3D (buraconegro.html) -->
+                    <button class="btn btn-solid bn-botao" type="button" data-bn-entrar>Ver mais sobre mim <span class="btn-arrow">↘</span></button>
                 </div>
                 <div class="about-doc">
                     <div class="frame">
@@ -264,6 +267,14 @@
     <!-- Aviso de rolagem automática -->
     <div class="autoscroll-pill" id="autoscroll-pill" data-banna-skip aria-hidden="true">
         <span class="as-dot"></span>Modo apresentação · mexa o mouse ou toque para parar
+    </div>
+
+    <!-- Transição para o buraco negro: véu que escurece a página, o brilho no centro (onde os pedaços
+         caem) e a camada com o buraco negro em 3D -->
+    <div class="bn-veu" id="bn-veu" aria-hidden="true" data-banna-skip></div>
+    <div class="bn-nucleo" id="bn-nucleo" aria-hidden="true" data-banna-skip></div>
+    <div class="bn-camada" id="bn-camada" hidden data-banna-skip>
+        <iframe id="bn-iframe" title="Sobre mim: buraco negro em 3D" tabindex="0"></iframe>
     </div>
 
     <!-- Visualizador de imagens -->

@@ -26,6 +26,7 @@ const COBRE = [
   'a', 'button', 'input', 'select', 'textarea', 'label', 'summary', 'iframe', 'img', 'video',
   '.nav', '.modal', '.track', '.feature', '.frame', '.activity', '.pager', '.cert-card', '.cert-photo',
   '.chip', '.filters', '.subject-switch', '.about-tags', '.ver-sistemas', '.intro-screen', '.autoscroll-pill',
+  '.bn-camada',
 ].join(', ');
 
 // ---------------------------------------------------------------- camada
@@ -353,8 +354,8 @@ function iniciar() {
   let ultimaAssinatura = '';
   function quadro() {
     requestAnimationFrame(quadro);
-    // enquanto a tela de abertura está na frente, não desenha nada
-    if (html.classList.contains('intro')) return;
+    // enquanto a tela de abertura (ou o buraco negro em 3D) está na frente, não desenha nada
+    if (html.classList.contains('intro') || html.classList.contains('bn-aberto')) return;
     const mudouTamanho = ajustarTamanho();
     const assinatura = posicionarTodos();
     const algum = olhos.some((o) => o.visivel);

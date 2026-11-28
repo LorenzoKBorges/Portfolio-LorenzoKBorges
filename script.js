@@ -544,19 +544,18 @@ const PULSAR = (() => {
   return p;
 })();
 
-// ---------------------------------------------------------------- portal do buraco negro (Sobre mim em 3D)
+// ---------------------------------------------------------------- "Ver mais sobre mim" (Sobre mim em 3D)
 
-// Na seção Sobre mim, um buraco negro pequeno (o mesmo shader do topo) e o botão "Ver mais sobre mim".
-// Clicar quebra a página: o que foi clicado racha primeiro, a quebra se espalha pelo que está na
-// tela, os pedaços caem e se amontoam embaixo, depois são puxados em espiral para o centro,
-// encolhendo, e dali surge o buraco negro em 3D (buraconegro.html, num iframe por cima do site),
-// com a câmera chegando de longe. Voltar faz o contrário: os pedaços saem do buraco e voltam ao
-// lugar. O endereço vira #/buraco-negro, então o voltar do navegador também fecha.
+// Embaixo do texto do Sobre mim fica o botão "Ver mais sobre mim". Clicar quebra a página: o botão
+// racha primeiro, a quebra se espalha pelo que está na tela, os pedaços caem e se amontoam embaixo,
+// depois são puxados em espiral para o centro, encolhendo, e dali surge o buraco negro em 3D
+// (buraconegro.html, num iframe por cima do site), com a câmera chegando de longe. Voltar faz o
+// contrário: os pedaços saem do buraco e voltam ao lugar. O endereço vira #/buraco-negro, então o
+// voltar do navegador também fecha.
 const PORTAL = (() => {
-  const janela = $('#bn-janela');
-  const P = { estado: 'fechado', parte: null, impacto: null, empurrou: false, querSair: false, bh: { ok: false }, api: null, carregando: null };
-  if (!janela) return P;
-  const canvas = $('#bn-canvas');
+  const botao = $('.bn-botao');
+  const P = { estado: 'fechado', parte: null, impacto: null, empurrou: false, querSair: false, api: null, carregando: null };
+  if (!botao) return P;
   const veu = $('#bn-veu');
   const nucleo = $('#bn-nucleo');
   const camada = $('#bn-camada');
@@ -566,20 +565,7 @@ const PORTAL = (() => {
   const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
   const quadro = () => new Promise((ok) => requestAnimationFrame(ok));
 
-  // as 5 partes (data/sobre.js): clicar numa entra já com ela aberta
-  $('#bn-partes').innerHTML = (window.SOBRE || []).map((p, i) => `
-    <li><button class="bn-parte" type="button" data-bn-entrar="${esc(p.id)}"><span>${pad(i + 1)}</span><b>${esc(p.nome)}</b><i>${esc(p.titulo)}</i></button></li>`).join('');
-
-  // o buraco negro da janela (tamanho do anel: pequeno o bastante para o disco caber inteiro)
-  const bh = window.BlackHole ? window.BlackHole.create(canvas) : { ok: false };
-  P.bh = bh;
-  const anelNa = (w, h) => Math.min(h * 0.11, w * 0.085);
-  if (bh.ok) bh.setView(() => ({ cx: canvas.clientWidth * 0.5, cy: canvas.clientHeight * 0.52, ring: anelNa(canvas.clientWidth, canvas.clientHeight) }));
-  // passar o mouse: ele "puxa" um pouco
-  janela.addEventListener('pointerenter', () => { if (bh.ok && P.estado === 'fechado' && !leve()) bh.zoomPara(1.14, 700); });
-  janela.addEventListener('pointerleave', () => { if (bh.ok && P.estado === 'fechado' && !leve()) bh.zoomPara(1, 700); });
-
-  // o buraco negro 3D é carregado quando o portal chega perto da tela, para a transição não esperar
+  // o buraco negro 3D é carregado quando o botão chega perto da tela, para a transição não esperar
   function carregar() {
     if (P.carregando) return P.carregando;
     P.carregando = new Promise((ok) => {
@@ -597,7 +583,7 @@ const PORTAL = (() => {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((es, obs) => {
       if (es.some((e) => e.isIntersecting)) { carregar(); obs.disconnect(); }
-    }, { rootMargin: '900px 0px' }).observe(janela);
+    }, { rootMargin: '900px 0px' }).observe(botao);
   }
 
   // entrar e sair passam pelo endereço (o router chama entrar() e sair())
@@ -610,12 +596,11 @@ const PORTAL = (() => {
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-bn-entrar]');
-    const alvo = b || e.target.closest('#bn-janela');
-    if (!alvo) return;
-    const r = alvo.getBoundingClientRect();
+    if (!b) return;
+    const r = b.getBoundingClientRect();
     const x = e.clientX || r.left + r.width / 2;
     const y = e.clientY || r.top + r.height / 2;
-    pedirEntrada(b ? b.dataset.bnEntrar : null, { x, y, el: alvo });
+    pedirEntrada(b.dataset.bnEntrar, { x, y, el: b });
   });
   // o "voltar" de dentro do buraco negro (iframe) pede para sair
   addEventListener('message', (e) => {
@@ -631,7 +616,7 @@ const PORTAL = (() => {
   // ---------------------------------------------------------- a quebra
   // o que quebra: os blocos de conteúdo que estão na tela
   const QUEBRAVEIS = [
-    '.section-head > *', '.bn-portal', '.about-text > :not(.about-tags)', '.about-tags li', '.about-doc',
+    '.section-head > *', '.about-text > :not(.about-tags)', '.about-tags li', '.about-doc',
     '.track', '.feature', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
     '.ver-sistemas', '.hero-foot', '.hero-stats',
   ].join(', ');
@@ -673,8 +658,7 @@ const PORTAL = (() => {
     }).filter((poly) => poly.length >= 3);
   }
 
-  // cópia do elemento para virar pedaços (sem ids repetidos, sem recarregar documentos, com o
-  // desenho do buraco negro como imagem)
+  // cópia do elemento para virar pedaços (sem ids repetidos e sem recarregar documentos)
   function copiaDe(el) {
     const c = el.cloneNode(true);
     c.removeAttribute('id');
@@ -685,15 +669,6 @@ const PORTAL = (() => {
       d.style.cssText = 'position:absolute;inset:0;background:#fbfaff repeating-linear-gradient(180deg,transparent 0 22px,#d9d4e6 22px 25px) 32px 70px/calc(100% - 64px) calc(100% - 110px) no-repeat';
       f.replaceWith(d);
     });
-    const cv = c.querySelector('canvas');
-    if (cv) {
-      const foto = bh.ok ? bh.foto() : null;
-      const img = document.createElement('img');
-      img.alt = '';
-      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
-      if (foto) img.src = foto;
-      cv.replaceWith(img);
-    }
     return c;
   }
 
@@ -872,10 +847,9 @@ const PORTAL = (() => {
     const apiPronta = carregar();
     const animar = !leve();
     if (animar) {
-      const r = janela.getBoundingClientRect();
-      const impacto = P.impacto || { x: r.left + r.width / 2, y: r.top + r.height / 2, el: janela };
+      const r = botao.getBoundingClientRect();
+      const impacto = P.impacto || { x: r.left + r.width / 2, y: r.top + r.height / 2, el: botao };
       quebrarTela(impacto);
-      if (bh.ok) bh.stop();
       await quadro();
       await cair(impacto);          // tudo quebra e cai
       veuEm(true);
@@ -923,11 +897,9 @@ const PORTAL = (() => {
     } else {
       await espera(500);
     }
-    if (bh.ok) { if (leve()) bh.renderOnce(); else bh.start(); }
     HTML.classList.remove('bn-saindo');
     P.estado = 'fechado';
-    const botao = $('.bn-botao');
-    if (botao) botao.focus({ preventScroll: true });
+    botao.focus({ preventScroll: true });
   };
 
   return P;
@@ -966,10 +938,6 @@ function atualizarEspaco() {
   if (PULSAR.ok) {
     if (parado) PULSAR.renderOnce();
     else PULSAR.start();
-  }
-  if (PORTAL.bh.ok && PORTAL.estado === 'fechado') {
-    if (parado) PORTAL.bh.renderOnce();
-    else PORTAL.bh.start();
   }
   estrelaCadente();
 }

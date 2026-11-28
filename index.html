@@ -204,23 +204,6 @@
                 <h2 class="section-title">Sobre mim</h2>
             </div>
 
-            <!-- Portal do buraco negro: clicar quebra a página, os pedaços caem no buraco e abre o Sobre mim em 3D (buraconegro.html) -->
-            <div class="bn-portal" id="bn-portal">
-                <div class="bn-janela" id="bn-janela" data-banna-skip>
-                    <canvas class="bn-canvas" id="bn-canvas" aria-hidden="true"></canvas>
-                    <button class="bn-entrar" type="button" data-bn-entrar aria-label="Entrar no buraco negro em 3D">
-                        <span class="bn-entrar-anel" aria-hidden="true"></span>Entrar
-                    </button>
-                </div>
-                <div class="bn-info">
-                    <span class="bn-k">Sobre mim · em 3D</span>
-                    <h3 class="bn-titulo">Entre no buraco negro</h3>
-                    <p class="bn-texto">Cada estrutura do buraco negro guarda uma parte de quem eu sou. Clique numa delas para atravessar o horizonte.</p>
-                    <ol class="bn-partes" id="bn-partes"></ol>
-                    <button class="btn btn-solid bn-botao" type="button" data-bn-entrar>Ver mais sobre mim <span class="btn-arrow">↘</span></button>
-                </div>
-            </div>
-
             <div class="about">
                 <div class="about-text">
                     <p class="about-big">Sou uma pessoa movida pela vontade de aprender e crescer dentro dos meus próprios princípios.</p>
@@ -229,6 +212,8 @@
                     <ul class="about-tags">
                         <li>Xadrez</li><li>Coup</li><li>Jogos de cartas</li><li>Vôlei</li><li>Natação</li>
                     </ul>
+                    <!-- Ver mais: a página quebra, os pedaços caem no buraco negro e abre o Sobre mim em 3D (buraconegro.html) -->
+                    <button class="btn btn-solid bn-botao" type="button" data-bn-entrar>Ver mais sobre mim <span class="btn-arrow">↘</span></button>
                 </div>
                 <div class="about-doc">
                     <div class="frame">
@@ -303,7 +288,6 @@
     <script src="pulsar.js"></script>
     <script src="data/3ano.js"></script>
     <script src="data/certificados.js"></script>
-    <script src="data/sobre.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

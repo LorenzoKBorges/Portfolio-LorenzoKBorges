@@ -4,8 +4,7 @@
      start()       anima (pausa sozinho fora da tela ou com a aba escondida)
      renderOnce()  desenha um quadro só e para (modo leve)
      dive(ms)      "mergulho": aproxima até a sombra cobrir a tela; devolve uma Promise
-     resetZoom()   volta ao tamanho normal
-     setZoom(v), zoomPara(v, ms, curva)  zoom livre (usado no portal do Sobre mim) */
+     resetZoom()   volta ao tamanho normal */
 (function () {
   'use strict';
 
@@ -252,7 +251,6 @@ void main() {
     var viewFn = function () { return { cx: canvas.clientWidth / 2, cy: canvas.clientHeight / 2, ring: canvas.clientHeight * 0.16 }; };
     var view = null;
     var zoom = 1;
-    var zoomAnim = 0;
     var wanted = false;    // start() foi chamado
     var visible = true;    // canvas na tela
     var raf = 0;
@@ -311,11 +309,6 @@ void main() {
       refresh: function () { view = null; if (!wanted) draw(frozenTime || 4.0); },
       start: function () { wanted = true; kick(); },
       stop: function () { wanted = false; },
-      // um quadro como imagem (para os pedaços do portal quando a página quebra)
-      foto: function () {
-        draw(frozenTime || 4.0);
-        try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return null; }
-      },
       renderOnce: function () {
         wanted = false;
         // um pouco menos de resolução: é um quadro parado, e o aparelho pode ser fraco
@@ -323,24 +316,6 @@ void main() {
         draw(frozenTime || 4.0);
       },
       resetZoom: function () { zoom = 1; },
-      // zoom livre (portal do Sobre mim): setZoom(v) muda na hora; zoomPara(v, ms, curva) anima
-      // ('entra' acelera, 'sai' desacelera); devolve uma Promise
-      setZoom: function (v) { zoomAnim++; zoom = v; if (!wanted) draw(frozenTime || 4.0); },
-      zoomPara: function (valor, ms, curva) {
-        var meu = ++zoomAnim; // um zoom novo interrompe o anterior
-        return new Promise(function (resolve) {
-          var de = zoom, ini = performance.now();
-          function passo(now) {
-            if (meu !== zoomAnim) { resolve(); return; }
-            var k = Math.min(1, (now - ini) / ms);
-            var e = curva === 'entra' ? k * k * k : curva === 'sai' ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k);
-            zoom = de + (valor - de) * e;
-            if (!wanted) draw(frozenTime || 4.0);
-            if (k < 1) requestAnimationFrame(passo); else resolve();
-          }
-          requestAnimationFrame(passo);
-        });
-      },
       dive: function (ms) {
         return new Promise(function (resolve) {
           var inicio = performance.now();

@@ -26,7 +26,7 @@ const COBRE = [
   'a', 'button', 'input', 'select', 'textarea', 'label', 'summary', 'iframe', 'img', 'video',
   '.nav', '.modal', '.track', '.feature', '.frame', '.activity', '.pager', '.cert-card', '.cert-photo',
   '.chip', '.filters', '.subject-switch', '.about-tags', '.ver-sistemas', '.intro-screen', '.autoscroll-pill',
-  '.bn-portal', '.bn-camada',
+  '.bn-camada',
 ].join(', ');
 
 // ---------------------------------------------------------------- camada

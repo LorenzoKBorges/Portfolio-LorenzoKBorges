@@ -35,7 +35,7 @@ com ele:
 | `destaques` | acima do título "Em destaque" |
 | `destaques-cartoes` | pequeno, entre o texto e os cartões dos destaques (só no computador) |
 | `apresentacao` | por trás do documento de apresentação, saindo pela direita |
-| `sobre` | o grande, embaixo dos gostos (Xadrez, Coup...) |
+| `sobre` | o grande, embaixo dos gostos (Xadrez, Coup...) e do botão "Ver mais sobre mim" |
 | `rodape-nome` | acima do nome grande do rodapé (aparece também nas matérias) |
 | `rodape-topo` | perto do pulsar, por cima do "Voltar ao topo" |
 | `materia-titulo` | nas matérias: ao lado da última linha do nome (no celular, ao lado de "6 trabalhos") |

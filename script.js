@@ -220,6 +220,14 @@ function renderSubject(trilha, id) {
 let primeiraRota = true;
 
 function route() {
+  // Sobre mim em 3D (portal do buraco negro): #/buraco-negro abre; sair desse endereço fecha
+  if (location.hash === '#/buraco-negro') {
+    if (primeiraRota) history.replaceState(null, '', '#/');
+    else { PORTAL.entrar && PORTAL.entrar(); return; }
+  } else if (PORTAL.estado && PORTAL.estado !== 'fechado') {
+    PORTAL.sair();
+    return;
+  }
   const [, trilha, id] = (location.hash.replace(/^#\/?/, '/')).split('/');
   const home = $('#view-home');
   const subject = $('#view-subject');
@@ -536,6 +544,221 @@ const PULSAR = (() => {
   return p;
 })();
 
+// ---------------------------------------------------------------- portal do buraco negro (Sobre mim em 3D)
+
+// Na seção Sobre mim, um buraco negro pequeno (o mesmo shader do topo). Clicar mergulha nele:
+// o texto em volta é puxado para o centro e esticado, a sombra cresce até cobrir a tela, e do
+// preto surge o buraco negro em 3D (buraconegro.html, num iframe por cima do site), com a câmera
+// saindo de perto do horizonte. Voltar faz o caminho contrário. O endereço vira #/buraco-negro,
+// então o botão de voltar do navegador também fecha.
+const PORTAL = (() => {
+  const janela = $('#bn-janela');
+  const P = { estado: 'fechado', parte: null, empurrou: false, querSair: false, bh: { ok: false }, api: null, carregando: null };
+  if (!janela) return P;
+  const canvas = $('#bn-canvas');
+  const veu = $('#bn-veu');
+  const camada = $('#bn-camada');
+  const iframe = $('#bn-iframe');
+  const PUXADOS = '#sobre .section-head, #sobre .bn-info > *, #sobre .about-text > *, #sobre .about-doc';
+  const leve = () => MODO.atual === 'leve' || SEM_ANIMACAO;
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+  // as 5 partes (data/sobre.js): clicar numa entra já com ela aberta
+  $('#bn-partes').innerHTML = (window.SOBRE || []).map((p, i) => `
+    <li><button class="bn-parte" type="button" data-bn-entrar="${esc(p.id)}"><span>${pad(i + 1)}</span><b>${esc(p.nome)}</b><i>${esc(p.titulo)}</i></button></li>`).join('');
+
+  // o buraco negro da janela
+  const bh = window.BlackHole ? window.BlackHole.create(canvas) : { ok: false };
+  P.bh = bh;
+  // tamanho do anel na janela: pequeno o bastante para o disco caber inteiro
+  const anelNa = (w, h) => Math.min(h * 0.11, w * 0.085);
+  const vistaNaJanela = () => bh.setView(() => ({ cx: canvas.clientWidth * 0.5, cy: canvas.clientHeight * 0.52, ring: anelNa(canvas.clientWidth, canvas.clientHeight) }));
+  if (bh.ok) vistaNaJanela();
+  // passar o mouse: ele "puxa" um pouco
+  janela.addEventListener('pointerenter', () => { if (bh.ok && P.estado === 'fechado' && !leve()) bh.zoomPara(1.14, 700); });
+  janela.addEventListener('pointerleave', () => { if (bh.ok && P.estado === 'fechado' && !leve()) bh.zoomPara(1, 700); });
+
+  // o buraco negro 3D é carregado quando o portal chega perto da tela, para o mergulho não esperar
+  function carregar() {
+    if (P.carregando) return P.carregando;
+    P.carregando = new Promise((ok) => {
+      const inicio = performance.now();
+      iframe.addEventListener('load', function procurar() {
+        const api = iframe.contentWindow && iframe.contentWindow.buracoNegro;
+        if (api && api.entrar) { P.api = api; ok(api); }
+        else if (performance.now() - inicio < 8000) setTimeout(procurar, 60);
+        else ok(null); // sem WebGL lá dentro
+      }, { once: true });
+      iframe.src = 'buraconegro.html?embutido';
+    });
+    return P.carregando;
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es, obs) => {
+      if (es.some((e) => e.isIntersecting)) { carregar(); obs.disconnect(); }
+    }, { rootMargin: '900px 0px' }).observe(janela);
+  }
+
+  // entrar e sair passam pelo endereço (o router chama entrar() e sair())
+  function pedirEntrada(parte) {
+    if (P.estado !== 'fechado') return;
+    P.parte = parte || null;
+    P.empurrou = true;
+    location.hash = '#/buraco-negro';
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-bn-entrar]');
+    if (b) pedirEntrada(b.dataset.bnEntrar);
+    else if (e.target.closest('#bn-janela')) pedirEntrada(null);
+  });
+  // o "voltar" de dentro do buraco negro (iframe) pede para sair
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.tipo !== 'bn-sair') return;
+    if (location.hash !== '#/buraco-negro') return;
+    if (P.empurrou) history.back(); else location.hash = '#/';
+  });
+
+  // ---- o texto em volta é puxado para o buraco (esticado na direção dele) e depois volta
+  function puxar(cx, cy, comTransicao) {
+    document.querySelectorAll(PUXADOS).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.bottom < -300 || r.top > innerHeight + 300) return;
+      const dx = cx - (r.left + r.width / 2);
+      const dy = cy - (r.top + r.height / 2);
+      const ang = Math.atan2(dy, dx);
+      const atraso = Math.min(0.3, Math.hypot(dx, dy) / 3000);
+      el.style.transition = comTransicao
+        ? `transform .85s cubic-bezier(.6,0,.9,.35) ${atraso}s, opacity .5s ease-in ${atraso + 0.28}s, filter .6s ease-in ${atraso}s`
+        : 'none';
+      el.style.transform = `translate(${(dx * 0.96).toFixed(1)}px, ${(dy * 0.96).toFixed(1)}px) rotate(${ang}rad) scale(1.5, .04) rotate(${-ang}rad)`;
+      el.style.opacity = '0';
+      el.style.filter = 'blur(5px)';
+      el.dataset.bnPuxado = '';
+    });
+  }
+  function devolverTexto(comTransicao) {
+    document.querySelectorAll('[data-bn-puxado]').forEach((el, i) => {
+      if (comTransicao) {
+        el.style.transition = `transform .9s cubic-bezier(.15,.7,.3,1) ${0.05 + i * 0.03}s, opacity .6s ease-out ${0.1 + i * 0.03}s, filter .7s ease-out ${0.05 + i * 0.03}s`;
+        el.style.transform = el.style.opacity = el.style.filter = '';
+        setTimeout(() => { if (P.estado === 'fechado') { el.style.transition = ''; delete el.dataset.bnPuxado; } }, 1500);
+      } else {
+        el.style.transition = el.style.transform = el.style.opacity = el.style.filter = '';
+        delete el.dataset.bnPuxado;
+      }
+    });
+  }
+
+  // ---- a janela do portal "sai" da página: o canvas vira a tela toda, cortado no tamanho da janela
+  let caixa = null;
+  const recorte = (r) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round 30px)`;
+  function soltarCanvas(r) {
+    caixa = r;
+    document.body.append(canvas);
+    canvas.classList.add('solto');
+    canvas.style.transition = 'none';
+    canvas.style.clipPath = recorte(r);
+    const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.52, ring = anelNa(r.width, r.height);
+    bh.setView(() => ({ cx, cy, ring }));
+  }
+  function devolverCanvas() {
+    janela.prepend(canvas);
+    canvas.classList.remove('solto');
+    canvas.style.transition = canvas.style.clipPath = '';
+    bh.resetZoom();
+    vistaNaJanela();
+    if (leve()) bh.renderOnce(); else bh.start();
+  }
+  function centroDaJanela() {
+    const r = janela.getBoundingClientRect();
+    return { r, cx: r.left + r.width * 0.5, cy: r.top + r.height * 0.52 };
+  }
+  function veuEm(cx, cy, ligado, semTransicao) {
+    veu.style.setProperty('--cx', cx + 'px');
+    veu.style.setProperty('--cy', cy + 'px');
+    if (semTransicao) veu.style.transition = 'none';
+    veu.classList.toggle('on', ligado);
+    if (semTransicao) { veu.getBoundingClientRect(); veu.style.transition = ''; }
+  }
+
+  P.entrar = async function () {
+    if (P.estado !== 'fechado') return;
+    P.estado = 'entrando';
+    HTML.classList.add('bn-entrando');
+    pararRolagem();
+    const apiPronta = carregar();
+    const { r, cx, cy } = centroDaJanela();
+    const animar = bh.ok && !leve();
+    if (animar) {
+      bh.start();
+      puxar(cx, cy, true);
+      veuEm(cx, cy, true);
+      await espera(140);
+      soltarCanvas(r);
+      canvas.getBoundingClientRect();
+      canvas.style.transition = 'clip-path 1.15s cubic-bezier(.65,0,.35,1)';
+      canvas.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+      await bh.zoomPara(18, 1350, 'entra'); // a sombra cobre a tela
+    } else {
+      veuEm(cx, cy, true);
+      await espera(500);
+    }
+    const api = await apiPronta;
+    if (!api) { location.href = 'buraconegro.html'; return; }
+    camada.hidden = false;
+    await api.entrar({ parte: P.parte });
+    camada.classList.add('on');
+    await espera(480);
+    // por baixo da camada, a página volta ao normal
+    HTML.classList.remove('bn-entrando');
+    HTML.classList.add('bn-aberto');
+    if (animar) { bh.stop(); devolverCanvas(); bh.stop(); }
+    devolverTexto(false);
+    veuEm(cx, cy, false, true);
+    P.estado = 'aberto';
+    try { iframe.focus(); iframe.contentWindow.focus(); } catch { /* nada */ }
+    if (P.querSair) { P.querSair = false; P.sair(); }
+  };
+
+  P.sair = async function () {
+    if (P.estado === 'entrando') { P.querSair = true; return; }
+    if (P.estado !== 'aberto') return;
+    P.estado = 'saindo';
+    const { r, cx, cy } = centroDaJanela();
+    const animar = bh.ok && !leve();
+    // por baixo da camada: o portal já "mergulhado" (a sombra cobrindo a tela) e o texto puxado
+    if (animar) {
+      soltarCanvas(r);
+      canvas.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+      bh.setZoom(18);
+      bh.start();
+      puxar(cx, cy, false);
+    }
+    veuEm(cx, cy, true, true);
+    if (P.api) await P.api.sair(); // a câmera mergulha de volta até a sombra cobrir a tela
+    camada.classList.remove('on');
+    HTML.classList.remove('bn-aberto');
+    await espera(470);
+    camada.hidden = true;
+    if (animar) {
+      canvas.style.transition = 'clip-path 1s cubic-bezier(.65,0,.35,1)';
+      canvas.style.clipPath = recorte(caixa);
+      veuEm(cx, cy, false);
+      devolverTexto(true);
+      await bh.zoomPara(1, 1000, 'sai');
+      devolverCanvas();
+    } else {
+      veuEm(cx, cy, false);
+      await espera(500);
+    }
+    P.estado = 'fechado';
+    const botao = janela.querySelector('.bn-entrar');
+    if (botao) botao.focus({ preventScroll: true });
+  };
+
+  return P;
+})();
+
 // Posição no topo: centro do buraco na cabeça da foto, anel um pouco maior que o cabelo
 function verBuracoNoTopo() {
   const foto = $('#hero-photo');
@@ -569,6 +792,10 @@ function atualizarEspaco() {
   if (PULSAR.ok) {
     if (parado) PULSAR.renderOnce();
     else PULSAR.start();
+  }
+  if (PORTAL.bh.ok && PORTAL.estado === 'fechado') {
+    if (parado) PORTAL.bh.renderOnce();
+    else PORTAL.bh.start();
   }
   estrelaCadente();
 }
@@ -828,6 +1055,7 @@ function podeRolarSozinho() {
     MODO.atual === 'completo' &&
     !HTML.classList.contains('intro') &&
     !HTML.classList.contains('de-volta') &&   // voltou dos sistemas solares: já viu o site
+    !HTML.classList.contains('bn-aberto') && !HTML.classList.contains('bn-entrando') && // dentro do buraco negro
     !document.body.classList.contains('menu-open') &&
     $('#lightbox').hidden &&
     !document.hidden &&

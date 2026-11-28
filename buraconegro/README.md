@@ -1,9 +1,26 @@
-# Buraco negro em 3D (protótipo)
+# Buraco negro em 3D (Sobre mim)
 
-Um buraco negro que dá para girar em 3D, para a futura parte elaborada do **Sobre mim**.
-A página é a `buraconegro.html`, na raiz do site. Ela ainda não aparece no portfólio.
+Um buraco negro que dá para girar em 3D: a parte elaborada do **Sobre mim**.
+A página é a `buraconegro.html`, na raiz do site. No portfólio, ela abre pelo **portal** da seção
+Sobre mim (veja abaixo); o texto do Sobre mim continua embaixo do portal.
 
-Etapas: arte e movimento (feito) → o que cada parte mostra (feito: painel com o texto) → ligar ao portfólio.
+## O portal e o mergulho (no portfólio)
+
+Na seção Sobre mim fica uma janela com um buraco negro pequeno, o mesmo do topo (`blackhole.js`),
+com as 5 partes ao lado. Clicar na janela, no botão ou numa das partes faz o mergulho:
+
+1. o texto em volta é puxado para o buraco e esticado na direção dele (espaguetificação) e a página escurece;
+2. a janela se abre para a tela toda enquanto o buraco cresce, até a sombra cobrir tudo;
+3. do roxo da sombra surge o buraco negro em 3D, com a câmera saindo de perto do horizonte e se
+   afastando até mostrar o disco e os jatos (se a pessoa clicou numa parte, o painel dela abre);
+4. "← Voltar ao portfólio" (ou Esc, ou o voltar do navegador) faz o caminho contrário: a câmera
+   mergulha de novo, e a página reaparece no portal, com o texto voltando ao lugar.
+
+O buraco negro em 3D roda num iframe (`buraconegro.html?embutido`) por cima do site, carregado
+quando o portal chega perto da tela, então o mergulho não espera. Embutido, ele fica parado até o
+portfólio mandar entrar. O endereço vira `#/buraco-negro` enquanto ele está aberto.
+No modo leve (e para quem pediu menos movimento) a transição é um esmaecer simples.
+O código do portal está em `script.js` (`PORTAL`).
 
 ## Mesmo estilo do buraco negro do topo
 

@@ -16,7 +16,7 @@
         data-agents="9"
         data-max-wait="10"
         data-colors="#762B82,#E2C9AB,#E5E5E5,#9236A1,#C9A27E,#5E2269"
-        data-exclude=".ver-sistemas, .hero-cursors, .bg-fx, .olhos-fx, .modal"
+        data-exclude=".ver-sistemas, .hero-cursors, .bg-fx, .olhos-fx, .bn-veu, .bn-camada, .modal"
         data-label-agents="construtores"
         data-label-layers="camadas"
         data-label-skip="Mostrar tudo"></script>
@@ -203,6 +203,24 @@
                 <span class="section-index">03</span>
                 <h2 class="section-title">Sobre mim</h2>
             </div>
+
+            <!-- Portal do buraco negro: clicar mergulha nele e abre o Sobre mim em 3D (buraconegro.html) -->
+            <div class="bn-portal" id="bn-portal">
+                <div class="bn-janela" id="bn-janela" data-banna-skip>
+                    <canvas class="bn-canvas" id="bn-canvas" aria-hidden="true"></canvas>
+                    <button class="bn-entrar" type="button" data-bn-entrar aria-label="Entrar no buraco negro em 3D">
+                        <span class="bn-entrar-anel" aria-hidden="true"></span>Entrar
+                    </button>
+                </div>
+                <div class="bn-info">
+                    <span class="bn-k">Sobre mim · em 3D</span>
+                    <h3 class="bn-titulo">Entre no buraco negro</h3>
+                    <p class="bn-texto">Cada estrutura do buraco negro guarda uma parte de quem eu sou. Clique numa delas para atravessar o horizonte.</p>
+                    <ol class="bn-partes" id="bn-partes"></ol>
+                    <button class="btn btn-solid bn-botao" type="button" data-bn-entrar>Atravessar o horizonte <span class="btn-arrow">↘</span></button>
+                </div>
+            </div>
+
             <div class="about">
                 <div class="about-text">
                     <p class="about-big">Sou uma pessoa movida pela vontade de aprender e crescer dentro dos meus próprios princípios.</p>
@@ -266,6 +284,12 @@
         <span class="as-dot"></span>Modo apresentação · mexa o mouse ou toque para parar
     </div>
 
+    <!-- Mergulho no buraco negro: véu que escurece a página e a camada com o buraco negro em 3D -->
+    <div class="bn-veu" id="bn-veu" aria-hidden="true" data-banna-skip></div>
+    <div class="bn-camada" id="bn-camada" hidden data-banna-skip>
+        <iframe id="bn-iframe" title="Sobre mim: buraco negro em 3D" tabindex="0"></iframe>
+    </div>
+
     <!-- Visualizador de imagens -->
     <div class="modal" id="lightbox" hidden>
         <button class="modal-close" aria-label="Fechar">✕</button>
@@ -277,6 +301,7 @@
     <script src="pulsar.js"></script>
     <script src="data/3ano.js"></script>
     <script src="data/certificados.js"></script>
+    <script src="data/sobre.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

@@ -372,6 +372,10 @@ void main() {
   ['uRes', 'uTime', 'uCam', 'uRot', 'uFoco', 'uPix', 'uDesloc', 'uPick', 'uS', 'uH', 'uF', 'uD', 'uJ'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   var reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Embutido no portfólio (iframe aberto pelo portal do Sobre mim): fica parado até o portfólio
+  // mandar entrar, e o "voltar" pede ao portfólio para fazer a transição de volta
+  var embutido = window.parent !== window && /[?&]embutido\b/.test(location.search);
+  if (embutido) document.body.classList.add('embutido');
   var pequeno = Math.min(innerWidth, innerHeight) < 700;
   // resolução: o shader é pesado, então desenha em menos pixels e o navegador amplia
   // (e diminui sozinho se o aparelho não der conta)
@@ -531,7 +535,7 @@ void main() {
   var quadros = 0;
   var tempo = 0; // segundos da animação (para quando a aba some)
   var pedido = null; // { x, y, tipo: 'sobre' | 'clique' } — perguntar ao shader qual parte está ali
-  var congelado = false; // (só para testes: para de desenhar e deixa o último quadro)
+  var congelado = embutido; // parado: não desenha (embutido, até entrar; e nos testes)
   var pronto = false;
 
   function quadro(agora) {
@@ -828,9 +832,58 @@ void main() {
     });
   });
 
+  // ------------------------------------------------------------------ embutido no portfólio
+  function pedirParaSair() {
+    if (embutido) window.parent.postMessage({ tipo: 'bn-sair' }, location.origin);
+    else location.href = 'index.html';
+  }
+  var voltar = document.querySelector('.voltar-site');
+  if (voltar && embutido) {
+    voltar.textContent = '← Voltar ao portfólio';
+    voltar.addEventListener('click', function (e) { e.preventDefault(); pedirParaSair(); });
+  }
+  var esperaParte = 0;
+  // entrar: a câmera começa colada no horizonte (a tela toda é sombra, como no fim do mergulho
+  // do portal) e vai se afastando até mostrar o buraco inteiro
+  function entrar(opcoes) {
+    opcoes = opcoes || {};
+    clearTimeout(esperaParte);
+    if (aberta) { aberta = null; painel.classList.remove('on'); painel.hidden = true; document.body.classList.remove('com-painel'); camAntes = null; }
+    sobre = null;
+    marcarLista();
+    PARTES.forEach(function (n) { forca[n] = 1; });
+    desloc.x = desloc.y = 0;
+    cam.el = 0.95; cam.dist = 3.2; cam.roll = -0.32;
+    alvo.az = cam.az; alvo.el = 0.22; alvo.dist = distanciaInicial(); alvo.roll = -0.32;
+    vel.az = vel.el = 0;
+    ultimoToque = performance.now();
+    marcarVista('inclinado');
+    congelado = false;
+    if (opcoes.parte) esperaParte = setTimeout(function () { abrir(opcoes.parte); }, 1400);
+    // resolve depois do primeiro quadro desenhado
+    return new Promise(function (resolve) {
+      requestAnimationFrame(function () { requestAnimationFrame(function () { resolve(); }); });
+    });
+  }
+  // sair: a câmera mergulha de volta até a sombra cobrir a tela, e para de desenhar
+  function sair() {
+    clearTimeout(esperaParte);
+    if (aberta) { aberta = null; painel.classList.remove('on'); document.body.classList.remove('com-painel'); camAntes = null; marcarLista(); setTimeout(function () { if (!aberta) painel.hidden = true; }, 350); }
+    alvo.el = 0.95; alvo.dist = 3.2; alvo.roll = -0.32;
+    vel.az = vel.el = 0;
+    ultimoToque = performance.now();
+    var ini = performance.now();
+    return new Promise(function (resolve) {
+      (function espera() {
+        if ((cam.dist < 3.6 && Math.abs(cam.el - 0.95) < 0.08) || performance.now() - ini > 1600 || congelado) { congelado = true; resolve(); return; }
+        requestAnimationFrame(espera);
+      })();
+    });
+  }
+
   addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { fechar(); return; }
+    if (e.key === 'Escape') { if (aberta) fechar(); else if (embutido) pedirParaSair(); return; }
     var n = Number(e.key);
     if (n >= 1 && n <= 5) { abrir(PARTES[n - 1]); return; }
     if (aberta && e.key === 'ArrowLeft') vizinha(-1);
@@ -848,6 +901,8 @@ void main() {
     clicar: function (x, y) { pedido = { x: x, y: y, tipo: 'clique' }; },
     ancora: function (nome) { return ancoraDaParte(nome, base()); },
     congelar: function (sim) { congelado = sim !== false; },
+    entrar: entrar,
+    sair: sair,
     realcar: function (nome) { sobre = nome; marcarLista(); },
   };
 })();

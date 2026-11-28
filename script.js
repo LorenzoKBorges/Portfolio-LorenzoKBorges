@@ -622,6 +622,7 @@ const PORTAL = (() => {
   ].join(', ');
   let pecas = [];
   let escondidos = [];
+  let soltos = []; // elementos que estavam deslocados (ex.: botão levantado pelo mouse) e foram endireitados
   let tela = { w: 0, h: 0 };
 
   // Pedaços parecidos com vidro quebrado: células de Voronoi (cada pedaço é a região mais perto
@@ -704,12 +705,21 @@ const PORTAL = (() => {
   function quebrarTela(impacto) {
     tela = { w: innerWidth, h: innerHeight };
     const todos = [...document.querySelectorAll(QUEBRAVEIS)].filter((el) => {
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
-      // (elementos girados ou inclinados, como a faixa dos sistemas, só somem)
+      if (el.offsetParent === null) return false;
+      // elementos só deslocados (como o botão levantado pelo mouse) são endireitados antes de quebrar;
+      // os girados ou inclinados (como a faixa dos sistemas) só somem
       const tr = getComputedStyle(el).transform;
-      const reto = tr === 'none' || (window.DOMMatrix && new DOMMatrix(tr).isIdentity);
-      return reto && el.offsetParent !== null;
+      if (tr !== 'none' && window.DOMMatrix) {
+        const m = new DOMMatrix(tr);
+        if (!m.isIdentity) {
+          if (m.a !== 1 || m.b !== 0 || m.c !== 0 || m.d !== 1 || !m.is2D) return false;
+          el.style.transition = 'none';
+          el.style.transform = 'none';
+          soltos.push(el);
+        }
+      }
+      const r = el.getBoundingClientRect();
+      return r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
     });
     // não quebra um elemento que está dentro de outro que já vai quebrar
     const lista = todos.filter((el) => !todos.some((o) => o !== el && o.contains(el)));
@@ -828,6 +838,8 @@ const PORTAL = (() => {
     pecas = [];
     escondidos.forEach((el) => { el.style.visibility = ''; });
     escondidos = [];
+    soltos.forEach((el) => { el.style.transform = ''; el.style.transition = ''; });
+    soltos = [];
   }
 
   function veuEm(ligado, semTransicao) {
@@ -856,6 +868,8 @@ const PORTAL = (() => {
       nucleo.classList.add('on');
       await engolir(1700);          // os pedaços são puxados para o centro
       pecas.forEach((p) => { p.el.style.visibility = 'hidden'; });
+      nucleo.classList.add('cheio'); // tudo foi engolido: o brilho pulsa um pouco antes do buraco aparecer
+      await espera(1200);
     } else {
       veuEm(true);
       await espera(500);
@@ -866,7 +880,7 @@ const PORTAL = (() => {
     await api.entrar({ parte: P.parte, inicio: 'longe' }); // o buraco negro chega de longe
     camada.classList.add('on');
     await espera(480);
-    nucleo.classList.remove('on');
+    nucleo.classList.remove('on', 'cheio');
     HTML.classList.remove('bn-entrando');
     HTML.classList.add('bn-aberto');
     P.estado = 'aberto';

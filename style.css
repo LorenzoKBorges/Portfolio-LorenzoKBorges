@@ -84,6 +84,14 @@ p { margin: 0; }
   mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s var(--ease);
 }
 .olhos-fx.on { opacity: 1; }
+
+/* Onda de nebulosas (nebulosa.js): a transição com os sistemas solares, por cima de tudo */
+.nebulosa { position: fixed; inset: 0; z-index: 400; width: 100%; height: 100%; display: none; pointer-events: none; }
+html.nebulosa-indo .nebulosa, html.nebulosa-chegando .nebulosa, html.nebulosa-voltando .nebulosa { display: block; }
+/* (chegando por ela: escuro até a nebulosa ser desenhada, para a página não aparecer antes) */
+html.nebulosa-chegando:not(.nebulosa-pronta) .nebulosa, html.nebulosa-voltando:not(.nebulosa-pronta) .nebulosa { background: #07030f; }
+html.nebulosa-indo, html.nebulosa-indo body { cursor: progress; }
+html.nebulosa-indo .olhos-fx { opacity: 0 !important; transition: opacity .6s var(--ease); }
 .olhos-fx canvas { display: block; }
 html.intro .olhos-fx { visibility: hidden; }
 html.olho-sob-ponteiro, html.olho-sob-ponteiro body { cursor: pointer; }

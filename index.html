@@ -33,6 +33,10 @@
             var volta = false;
             try { volta = sessionStorage.getItem('lkb-sistemas') === '1'; sessionStorage.removeItem('lkb-sistemas'); } catch (e) {}
             if (volta) html.classList.add('de-volta');
+            // ... e, se veio pela onda de nebulosas, a página começa coberta por ela (nebulosa.js)
+            var onda = null;
+            try { onda = sessionStorage.getItem('lkb-nebulosa'); sessionStorage.removeItem('lkb-nebulosa'); } catch (e) {}
+            if (volta && onda === 'volta') html.classList.add('nebulosa-voltando');
             if (semAnimacao || salvo === 'leve') html.classList.add('lite');
             if (!semAnimacao && !volta) html.classList.add('intro');
         })();
@@ -44,6 +48,9 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Onda de nebulosas (transição com os sistemas solares): fica escondida, a não ser na transição -->
+    <canvas id="nebulosa" class="nebulosa" aria-hidden="true"></canvas>
+    <script src="nebulosa.js"></script>
     <!-- Fundo: campo de estrelas (desenhado em script.js) -->
     <div class="bg-fx" aria-hidden="true">
         <canvas class="stars" id="stars"></canvas>

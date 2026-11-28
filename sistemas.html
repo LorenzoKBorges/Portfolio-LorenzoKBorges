@@ -302,9 +302,24 @@
             body.com-foco .vistas { display: none; }
         }
         @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+
+        /* Onda de nebulosas (nebulosa.js): a transição com o portfólio, por cima de tudo */
+        .nebulosa { position: fixed; inset: 0; z-index: 400; width: 100%; height: 100%; display: none; pointer-events: none; }
+        html.nebulosa-indo .nebulosa, html.nebulosa-chegando .nebulosa, html.nebulosa-voltando .nebulosa { display: block; }
+        html.nebulosa-chegando:not(.nebulosa-pronta) .nebulosa { background: #07030f; }
     </style>
+    <script>
+        // Chegando pela onda de nebulosas do portfólio: a página começa coberta por ela (nebulosa.js)
+        (function () {
+            var onda = null;
+            try { onda = sessionStorage.getItem('lkb-nebulosa'); sessionStorage.removeItem('lkb-nebulosa'); } catch (e) {}
+            if (onda === 'ida') document.documentElement.classList.add('nebulosa-chegando');
+        })();
+    </script>
 </head>
 <body>
+    <canvas id="nebulosa" class="nebulosa" aria-hidden="true"></canvas>
+    <script src="nebulosa.js"></script>
     <div id="palco" aria-hidden="true"></div>
     <div class="vinheta" aria-hidden="true"></div>
     <div id="rotulos"></div>
@@ -375,5 +390,15 @@
     <script src="data/3ano.js"></script>
     <!-- Gerado a partir de sistemas/src (veja sistemas/README.md) -->
     <script src="sistemas/sistemas.js"></script>
+    <script>
+        // "← Portfólio": a onda de nebulosas volta, da direita para a esquerda, e o portfólio abre
+        // direto na faixa dos sistemas (sem a abertura de novo)
+        document.querySelector('.voltar-site').addEventListener('click', function (e) {
+            try { sessionStorage.setItem('lkb-sistemas', '1'); } catch (er) {}
+            if (!window.Nebulosa || !window.Nebulosa.ligada() || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            window.Nebulosa.voltar('index.html', '.topo > *, .rodape > *, .vistas, .rotulo.on');
+        });
+    </script>
 </body>
 </html>

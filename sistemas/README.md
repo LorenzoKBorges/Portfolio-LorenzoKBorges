@@ -6,6 +6,13 @@ A página é a `sistemas.html`, na raiz do site. No portfólio, a faixa roxa **V
 Quem volta pelo "← Portfólio" (ou pelo botão de voltar do navegador) cai direto na faixa,
 sem a tela de abertura de novo.
 
+**Transição (onda de nebulosas, `../nebulosa.js`):** clicar na faixa faz uma onda de nebulosas
+atravessar a tela da esquerda para a direita, empurrando o que está na página. Quando a nebulosa
+cobre tudo, abre `sistemas.html`, que começa coberta pela mesma nebulosa (mesma textura e posição) e
+a onda segue para a direita, revelando os sistemas assim que a página termina de montar o 3D.
+O "← Portfólio" faz o mesmo ao contrário, da direita para a esquerda. Não acontece no modo leve nem
+para quem pediu menos movimento.
+
 - **Sistema A:** matérias básicas, com sol cor de areia.
 - **Sistema B:** matérias técnicas, com sol roxo.
 - **Cada matéria é um planeta.** O tamanho e o número de luas são o número de trabalhos

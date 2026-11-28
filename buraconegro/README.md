@@ -4,23 +4,30 @@ Um buraco negro que dá para girar em 3D: a parte elaborada do **Sobre mim**.
 A página é a `buraconegro.html`, na raiz do site. No portfólio, ela abre pelo **portal** da seção
 Sobre mim (veja abaixo); o texto do Sobre mim continua embaixo do portal.
 
-## O portal e o mergulho (no portfólio)
+## O portal e a transição (no portfólio)
 
 Na seção Sobre mim fica uma janela com um buraco negro pequeno, o mesmo do topo (`blackhole.js`),
-com as 5 partes ao lado. Clicar na janela, no botão ou numa das partes faz o mergulho:
+as 5 partes ao lado e o botão **Ver mais sobre mim**. Clicar no botão, na janela ou numa das partes:
 
-1. o texto em volta é puxado para o buraco e esticado na direção dele (espaguetificação) e a página escurece;
-2. a janela se abre para a tela toda enquanto o buraco cresce, até a sombra cobrir tudo;
-3. do roxo da sombra surge o buraco negro em 3D, com a câmera saindo de perto do horizonte e se
-   afastando até mostrar o disco e os jatos (se a pessoa clicou numa parte, o painel dela abre);
-4. "← Voltar ao portfólio" (ou Esc, ou o voltar do navegador) faz o caminho contrário: a câmera
-   mergulha de novo, e a página reaparece no portal, com o texto voltando ao lugar.
+1. o que foi clicado racha primeiro e a quebra se espalha por tudo o que está na tela;
+2. os pedaços caem e se amontoam na parte de baixo da tela;
+3. os pedaços são puxados em espiral para o centro, encolhendo, enquanto um brilho cresce ali;
+4. do brilho surge o buraco negro em 3D, com a câmera chegando de longe (se a pessoa clicou numa
+   parte, o painel dela abre);
+5. "← Voltar ao portfólio" (ou Esc, ou o voltar do navegador): a câmera se afasta até o buraco virar
+   um ponto, e os pedaços saem dele em espiral e voltam cada um para o seu lugar.
+
+Os pedaços são cópias dos próprios blocos da página (títulos, textos, a janela do portal, o
+documento), recortadas em formato de vidro quebrado (células de Voronoi, com mais pedaços perto de
+onde quebrou). O documento de apresentação vira uma folha com linhas e o buraco negro da janela vira
+uma foto do quadro, porque não dá para copiar o que está dentro deles. Durante a transição a página
+não rola; o menu, os olhos e a faixa dos sistemas somem.
 
 O buraco negro em 3D roda num iframe (`buraconegro.html?embutido`) por cima do site, carregado
-quando o portal chega perto da tela, então o mergulho não espera. Embutido, ele fica parado até o
+quando o portal chega perto da tela, então a transição não espera. Embutido, ele fica parado até o
 portfólio mandar entrar. O endereço vira `#/buraco-negro` enquanto ele está aberto.
 No modo leve (e para quem pediu menos movimento) a transição é um esmaecer simples.
-O código do portal está em `script.js` (`PORTAL`).
+O código do portal e da quebra está em `script.js` (`PORTAL`).
 
 ## Mesmo estilo do buraco negro do topo
 

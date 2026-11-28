@@ -16,7 +16,7 @@
         data-agents="9"
         data-max-wait="10"
         data-colors="#762B82,#E2C9AB,#E5E5E5,#9236A1,#C9A27E,#5E2269"
-        data-exclude=".ver-sistemas, .hero-cursors, .bg-fx, .olhos-fx, .bn-veu, .bn-camada, .modal"
+        data-exclude=".ver-sistemas, .hero-cursors, .bg-fx, .olhos-fx, .bn-veu, .bn-nucleo, .bn-camada, .modal"
         data-label-agents="construtores"
         data-label-layers="camadas"
         data-label-skip="Mostrar tudo"></script>
@@ -204,7 +204,7 @@
                 <h2 class="section-title">Sobre mim</h2>
             </div>
 
-            <!-- Portal do buraco negro: clicar mergulha nele e abre o Sobre mim em 3D (buraconegro.html) -->
+            <!-- Portal do buraco negro: clicar quebra a página, os pedaços caem no buraco e abre o Sobre mim em 3D (buraconegro.html) -->
             <div class="bn-portal" id="bn-portal">
                 <div class="bn-janela" id="bn-janela" data-banna-skip>
                     <canvas class="bn-canvas" id="bn-canvas" aria-hidden="true"></canvas>
@@ -217,7 +217,7 @@
                     <h3 class="bn-titulo">Entre no buraco negro</h3>
                     <p class="bn-texto">Cada estrutura do buraco negro guarda uma parte de quem eu sou. Clique numa delas para atravessar o horizonte.</p>
                     <ol class="bn-partes" id="bn-partes"></ol>
-                    <button class="btn btn-solid bn-botao" type="button" data-bn-entrar>Atravessar o horizonte <span class="btn-arrow">↘</span></button>
+                    <button class="btn btn-solid bn-botao" type="button" data-bn-entrar>Ver mais sobre mim <span class="btn-arrow">↘</span></button>
                 </div>
             </div>
 
@@ -284,8 +284,10 @@
         <span class="as-dot"></span>Modo apresentação · mexa o mouse ou toque para parar
     </div>
 
-    <!-- Mergulho no buraco negro: véu que escurece a página e a camada com o buraco negro em 3D -->
+    <!-- Transição para o buraco negro: véu que escurece a página, o brilho no centro (onde os pedaços
+         caem) e a camada com o buraco negro em 3D -->
     <div class="bn-veu" id="bn-veu" aria-hidden="true" data-banna-skip></div>
+    <div class="bn-nucleo" id="bn-nucleo" aria-hidden="true" data-banna-skip></div>
     <div class="bn-camada" id="bn-camada" hidden data-banna-skip>
         <iframe id="bn-iframe" title="Sobre mim: buraco negro em 3D" tabindex="0"></iframe>
     </div>

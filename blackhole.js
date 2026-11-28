@@ -311,6 +311,11 @@ void main() {
       refresh: function () { view = null; if (!wanted) draw(frozenTime || 4.0); },
       start: function () { wanted = true; kick(); },
       stop: function () { wanted = false; },
+      // um quadro como imagem (para os pedaços do portal quando a página quebra)
+      foto: function () {
+        draw(frozenTime || 4.0);
+        try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return null; }
+      },
       renderOnce: function () {
         wanted = false;
         // um pouco menos de resolução: é um quadro parado, e o aparelho pode ser fraco

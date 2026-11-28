@@ -546,39 +546,40 @@ const PULSAR = (() => {
 
 // ---------------------------------------------------------------- portal do buraco negro (Sobre mim em 3D)
 
-// Na seção Sobre mim, um buraco negro pequeno (o mesmo shader do topo). Clicar mergulha nele:
-// o texto em volta é puxado para o centro e esticado, a sombra cresce até cobrir a tela, e do
-// preto surge o buraco negro em 3D (buraconegro.html, num iframe por cima do site), com a câmera
-// saindo de perto do horizonte. Voltar faz o caminho contrário. O endereço vira #/buraco-negro,
-// então o botão de voltar do navegador também fecha.
+// Na seção Sobre mim, um buraco negro pequeno (o mesmo shader do topo) e o botão "Ver mais sobre mim".
+// Clicar quebra a página: o que foi clicado racha primeiro, a quebra se espalha pelo que está na
+// tela, os pedaços caem e se amontoam embaixo, depois são puxados em espiral para o centro,
+// encolhendo, e dali surge o buraco negro em 3D (buraconegro.html, num iframe por cima do site),
+// com a câmera chegando de longe. Voltar faz o contrário: os pedaços saem do buraco e voltam ao
+// lugar. O endereço vira #/buraco-negro, então o voltar do navegador também fecha.
 const PORTAL = (() => {
   const janela = $('#bn-janela');
-  const P = { estado: 'fechado', parte: null, empurrou: false, querSair: false, bh: { ok: false }, api: null, carregando: null };
+  const P = { estado: 'fechado', parte: null, impacto: null, empurrou: false, querSair: false, bh: { ok: false }, api: null, carregando: null };
   if (!janela) return P;
   const canvas = $('#bn-canvas');
   const veu = $('#bn-veu');
+  const nucleo = $('#bn-nucleo');
   const camada = $('#bn-camada');
   const iframe = $('#bn-iframe');
-  const PUXADOS = '#sobre .section-head, #sobre .bn-info > *, #sobre .about-text > *, #sobre .about-doc';
   const leve = () => MODO.atual === 'leve' || SEM_ANIMACAO;
   const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+  const quadro = () => new Promise((ok) => requestAnimationFrame(ok));
 
   // as 5 partes (data/sobre.js): clicar numa entra já com ela aberta
   $('#bn-partes').innerHTML = (window.SOBRE || []).map((p, i) => `
     <li><button class="bn-parte" type="button" data-bn-entrar="${esc(p.id)}"><span>${pad(i + 1)}</span><b>${esc(p.nome)}</b><i>${esc(p.titulo)}</i></button></li>`).join('');
 
-  // o buraco negro da janela
+  // o buraco negro da janela (tamanho do anel: pequeno o bastante para o disco caber inteiro)
   const bh = window.BlackHole ? window.BlackHole.create(canvas) : { ok: false };
   P.bh = bh;
-  // tamanho do anel na janela: pequeno o bastante para o disco caber inteiro
   const anelNa = (w, h) => Math.min(h * 0.11, w * 0.085);
-  const vistaNaJanela = () => bh.setView(() => ({ cx: canvas.clientWidth * 0.5, cy: canvas.clientHeight * 0.52, ring: anelNa(canvas.clientWidth, canvas.clientHeight) }));
-  if (bh.ok) vistaNaJanela();
+  if (bh.ok) bh.setView(() => ({ cx: canvas.clientWidth * 0.5, cy: canvas.clientHeight * 0.52, ring: anelNa(canvas.clientWidth, canvas.clientHeight) }));
   // passar o mouse: ele "puxa" um pouco
   janela.addEventListener('pointerenter', () => { if (bh.ok && P.estado === 'fechado' && !leve()) bh.zoomPara(1.14, 700); });
   janela.addEventListener('pointerleave', () => { if (bh.ok && P.estado === 'fechado' && !leve()) bh.zoomPara(1, 700); });
 
-  // o buraco negro 3D é carregado quando o portal chega perto da tela, para o mergulho não esperar
+  // o buraco negro 3D é carregado quando o portal chega perto da tela, para a transição não esperar
   function carregar() {
     if (P.carregando) return P.carregando;
     P.carregando = new Promise((ok) => {
@@ -600,16 +601,21 @@ const PORTAL = (() => {
   }
 
   // entrar e sair passam pelo endereço (o router chama entrar() e sair())
-  function pedirEntrada(parte) {
+  function pedirEntrada(parte, impacto) {
     if (P.estado !== 'fechado') return;
     P.parte = parte || null;
+    P.impacto = impacto;
     P.empurrou = true;
     location.hash = '#/buraco-negro';
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-bn-entrar]');
-    if (b) pedirEntrada(b.dataset.bnEntrar);
-    else if (e.target.closest('#bn-janela')) pedirEntrada(null);
+    const alvo = b || e.target.closest('#bn-janela');
+    if (!alvo) return;
+    const r = alvo.getBoundingClientRect();
+    const x = e.clientX || r.left + r.width / 2;
+    const y = e.clientY || r.top + r.height / 2;
+    pedirEntrada(b ? b.dataset.bnEntrar : null, { x, y, el: alvo });
   });
   // o "voltar" de dentro do buraco negro (iframe) pede para sair
   addEventListener('message', (e) => {
@@ -617,104 +623,278 @@ const PORTAL = (() => {
     if (location.hash !== '#/buraco-negro') return;
     if (P.empurrou) history.back(); else location.hash = '#/';
   });
+  // durante a quebra, a página não rola (os pedaços estão presos na tela)
+  const travar = (e) => { if (P.estado === 'entrando' || P.estado === 'saindo') e.preventDefault(); };
+  addEventListener('wheel', travar, { passive: false });
+  addEventListener('touchmove', travar, { passive: false });
 
-  // ---- o texto em volta é puxado para o buraco (esticado na direção dele) e depois volta
-  function puxar(cx, cy, comTransicao) {
-    document.querySelectorAll(PUXADOS).forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (!r.width || r.bottom < -300 || r.top > innerHeight + 300) return;
-      const dx = cx - (r.left + r.width / 2);
-      const dy = cy - (r.top + r.height / 2);
-      const ang = Math.atan2(dy, dx);
-      const atraso = Math.min(0.3, Math.hypot(dx, dy) / 3000);
-      el.style.transition = comTransicao
-        ? `transform .85s cubic-bezier(.6,0,.9,.35) ${atraso}s, opacity .5s ease-in ${atraso + 0.28}s, filter .6s ease-in ${atraso}s`
-        : 'none';
-      el.style.transform = `translate(${(dx * 0.96).toFixed(1)}px, ${(dy * 0.96).toFixed(1)}px) rotate(${ang}rad) scale(1.5, .04) rotate(${-ang}rad)`;
-      el.style.opacity = '0';
-      el.style.filter = 'blur(5px)';
-      el.dataset.bnPuxado = '';
-    });
-  }
-  function devolverTexto(comTransicao) {
-    document.querySelectorAll('[data-bn-puxado]').forEach((el, i) => {
-      if (comTransicao) {
-        el.style.transition = `transform .9s cubic-bezier(.15,.7,.3,1) ${0.05 + i * 0.03}s, opacity .6s ease-out ${0.1 + i * 0.03}s, filter .7s ease-out ${0.05 + i * 0.03}s`;
-        el.style.transform = el.style.opacity = el.style.filter = '';
-        setTimeout(() => { if (P.estado === 'fechado') { el.style.transition = ''; delete el.dataset.bnPuxado; } }, 1500);
-      } else {
-        el.style.transition = el.style.transform = el.style.opacity = el.style.filter = '';
-        delete el.dataset.bnPuxado;
+  // ---------------------------------------------------------- a quebra
+  // o que quebra: os blocos de conteúdo que estão na tela
+  const QUEBRAVEIS = [
+    '.section-head > *', '.bn-portal', '.about-text > :not(.about-tags)', '.about-tags li', '.about-doc',
+    '.track', '.feature', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
+    '.ver-sistemas', '.hero-foot', '.hero-stats',
+  ].join(', ');
+  let pecas = [];
+  let escondidos = [];
+  let tela = { w: 0, h: 0 };
+
+  // Pedaços parecidos com vidro quebrado: células de Voronoi (cada pedaço é a região mais perto
+  // de um ponto), com mais pontos perto de onde quebrou
+  function cortar(poly, a, b) {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = b[0] - a[0], ny = b[1] - a[1];
+    const lado = (q) => (q[0] - mx) * nx + (q[1] - my) * ny;
+    const fora = [];
+    for (let k = 0; k < poly.length; k++) {
+      const p1 = poly[k], p2 = poly[(k + 1) % poly.length];
+      const d1 = lado(p1), d2 = lado(p2);
+      if (d1 <= 0) fora.push(p1);
+      if ((d1 < 0 && d2 > 0) || (d1 > 0 && d2 < 0)) {
+        const t = d1 / (d1 - d2);
+        fora.push([p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]);
       }
+    }
+    return fora;
+  }
+  function celulas(w, h, n, foco) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      let x, y;
+      if (foco && i < n * 0.6) {
+        const a = Math.random() * Math.PI * 2, r = Math.pow(Math.random(), 1.6) * Math.max(w, h) * 0.45;
+        x = foco.x + Math.cos(a) * r; y = foco.y + Math.sin(a) * r;
+      } else { x = Math.random() * w; y = Math.random() * h; }
+      pts.push([limitar(x, 1, w - 1), limitar(y, 1, h - 1)]);
+    }
+    return pts.map((p, i) => {
+      let poly = [[0, 0], [w, 0], [w, h], [0, h]];
+      for (let j = 0; j < pts.length && poly.length >= 3; j++) if (j !== i) poly = cortar(poly, p, pts[j]);
+      return poly;
+    }).filter((poly) => poly.length >= 3);
+  }
+
+  // cópia do elemento para virar pedaços (sem ids repetidos, sem recarregar documentos, com o
+  // desenho do buraco negro como imagem)
+  function copiaDe(el) {
+    const c = el.cloneNode(true);
+    c.removeAttribute('id');
+    c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    c.querySelectorAll('iframe').forEach((f) => {
+      const d = document.createElement('div');
+      // no lugar do documento, uma folha com linhas (o documento de verdade não pode ser copiado)
+      d.style.cssText = 'position:absolute;inset:0;background:#fbfaff repeating-linear-gradient(180deg,transparent 0 22px,#d9d4e6 22px 25px) 32px 70px/calc(100% - 64px) calc(100% - 110px) no-repeat';
+      f.replaceWith(d);
+    });
+    const cv = c.querySelector('canvas');
+    if (cv) {
+      const foto = bh.ok ? bh.foto() : null;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
+      if (foto) img.src = foto;
+      cv.replaceWith(img);
+    }
+    return c;
+  }
+
+  function quebrarElemento(el, impacto, quando) {
+    const r = el.getBoundingClientRect();
+    const n = Math.round(limitar((r.width * r.height) / 9000, 5, 16));
+    const dentro = impacto && (el === impacto.el || el.contains(impacto.el));
+    const foco = dentro ? { x: impacto.x - r.left, y: impacto.y - r.top } : null;
+    const base = copiaDe(el);
+    celulas(r.width, r.height, dentro ? n + 4 : n, foco).forEach((poly) => {
+      let cx = 0, cy = 0, area = 0;
+      poly.forEach((q, k) => {
+        const q2 = poly[(k + 1) % poly.length];
+        const cr = q[0] * q2[1] - q2[0] * q[1];
+        area += cr; cx += (q[0] + q2[0]) * cr; cy += (q[1] + q2[1]) * cr;
+      });
+      area /= 2;
+      if (Math.abs(area) < 4) return;
+      cx /= 6 * area; cy /= 6 * area;
+      const peca = base.cloneNode(true);
+      peca.classList.add('bn-peca');
+      peca.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;` +
+        `margin:0;box-sizing:border-box;z-index:230;pointer-events:none;transition:none;animation:none;visibility:visible;opacity:1;` +
+        `transform-origin:${cx.toFixed(1)}px ${cy.toFixed(1)}px;` +
+        `clip-path:polygon(${poly.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
+      el.after(peca);
+      pecas.push({ el: peca, cx: r.left + cx, cy: r.top + cy, raio: Math.sqrt(Math.abs(area)) / 2, quando, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, parada: false });
+    });
+    el.style.visibility = 'hidden';
+    escondidos.push(el);
+  }
+
+  function quebrarTela(impacto) {
+    tela = { w: innerWidth, h: innerHeight };
+    const todos = [...document.querySelectorAll(QUEBRAVEIS)].filter((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+      // (elementos girados ou inclinados, como a faixa dos sistemas, só somem)
+      const tr = getComputedStyle(el).transform;
+      const reto = tr === 'none' || (window.DOMMatrix && new DOMMatrix(tr).isIdentity);
+      return reto && el.offsetParent !== null;
+    });
+    // não quebra um elemento que está dentro de outro que já vai quebrar
+    const lista = todos.filter((el) => !todos.some((o) => o !== el && o.contains(el)));
+    lista.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - impacto.x, r.top + r.height / 2 - impacto.y);
+      const dentro = el === impacto.el || el.contains(impacto.el);
+      quebrarElemento(el, impacto, dentro ? 0 : 0.18 + Math.min(0.7, d / 1500));
     });
   }
 
-  // ---- a janela do portal "sai" da página: o canvas vira a tela toda, cortado no tamanho da janela
-  let caixa = null;
-  const recorte = (r) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round 30px)`;
-  function soltarCanvas(r) {
-    caixa = r;
-    document.body.append(canvas);
-    canvas.classList.add('solto');
-    canvas.style.transition = 'none';
-    canvas.style.clipPath = recorte(r);
-    const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.52, ring = anelNa(r.width, r.height);
-    bh.setView(() => ({ cx, cy, ring }));
+  // os pedaços caem (gravidade) e se amontoam embaixo da tela
+  function cair(impacto) {
+    return new Promise((ok) => {
+      const W = innerWidth, H = innerHeight;
+      pecas.forEach((p) => {
+        const dx = p.cx - impacto.x, dy = p.cy - impacto.y, d = Math.hypot(dx, dy) || 1;
+        const f = (p.quando === 0 ? 520 : 260) / (1 + d / 320);
+        p.vx = (dx / d) * f + (Math.random() - 0.5) * 140;
+        p.vy = (dy / d) * f - 60 - Math.random() * 140;
+        p.vr = (Math.random() - 0.5) * 7;
+        p.chao = H - Math.min(p.raio * 0.55, 60) - Math.random() * Math.min(70, H * 0.1);
+      });
+      const fim = Math.max(...pecas.map((p) => p.quando), 0) + 1.6;
+      const t0 = performance.now();
+      let antes = t0;
+      (function passo(agora) {
+        const t = (agora - t0) / 1000;
+        const dt = Math.min(0.033, (agora - antes) / 1000);
+        antes = agora;
+        for (const p of pecas) {
+          if (t < p.quando) continue; // ainda não quebrou
+          if (!p.parada) {
+            p.vy += 2600 * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+            if (p.cy + p.y > p.chao) {
+              p.y = p.chao - p.cy;
+              if (Math.abs(p.vy) < 160) { p.vy = 0; p.parada = true; }
+              else { p.vy *= -0.3; p.vx *= 0.6; p.vr *= 0.5; }
+            }
+            const xc = p.cx + p.x;
+            if (xc < 10) { p.x = 10 - p.cx; p.vx = Math.abs(p.vx) * 0.4; }
+            if (xc > W - 10) { p.x = W - 10 - p.cx; p.vx = -Math.abs(p.vx) * 0.4; }
+          } else {
+            p.x += p.vx * dt; p.vx *= Math.pow(0.02, dt);
+            p.rot += p.vr * dt; p.vr *= Math.pow(0.03, dt);
+          }
+          p.el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(3)}rad)`;
+        }
+        if (t >= fim) ok(); else requestAnimationFrame(passo);
+      })(t0);
+    });
   }
-  function devolverCanvas() {
-    janela.prepend(canvas);
-    canvas.classList.remove('solto');
-    canvas.style.transition = canvas.style.clipPath = '';
-    bh.resetZoom();
-    vistaNaJanela();
-    if (leve()) bh.renderOnce(); else bh.start();
+
+  // os pedaços são puxados em espiral para o centro, encolhendo (como gás caindo no buraco)
+  function engolir(ms) {
+    return new Promise((ok) => {
+      const C = { x: innerWidth / 2, y: innerHeight / 2 };
+      pecas.forEach((p) => {
+        const x = p.cx + p.x - C.x, y = p.cy + p.y - C.y;
+        p.r0 = Math.hypot(x, y); p.a0 = Math.atan2(y, x); p.rot0 = p.rot;
+        p.atraso = Math.random() * 0.3;
+      });
+      nucleo.style.setProperty('--x', C.x + 'px');
+      nucleo.style.setProperty('--y', C.y + 'px');
+      const t0 = performance.now();
+      (function passo(agora) {
+        const t = (agora - t0) / ms;
+        let fim = true;
+        for (const p of pecas) {
+          const u = limitar((t - p.atraso) / 0.7, 0, 1);
+          if (u < 1) fim = false;
+          const e = u * u;
+          const r = p.r0 * (1 - e);
+          const a = p.a0 + 6 * e * e;
+          const s = Math.pow(1 - e, 1.15);
+          p.el.style.transform = `translate3d(${(C.x + Math.cos(a) * r - p.cx).toFixed(1)}px,${(C.y + Math.sin(a) * r - p.cy).toFixed(1)}px,0) rotate(${(p.rot0 + e * 9).toFixed(3)}rad) scale(${s.toFixed(3)})`;
+          p.el.style.opacity = u > 0.75 ? ((1 - u) / 0.25).toFixed(2) : '1';
+        }
+        nucleo.style.setProperty('--k', Math.min(1, t * 1.1).toFixed(3));
+        if (fim) ok(); else requestAnimationFrame(passo);
+      })(t0);
+    });
   }
-  function centroDaJanela() {
-    const r = janela.getBoundingClientRect();
-    return { r, cx: r.left + r.width * 0.5, cy: r.top + r.height * 0.52 };
+
+  // a volta: os pedaços saem do centro em espiral e voltam cada um para o seu lugar
+  function remontar(ms) {
+    return new Promise((ok) => {
+      const C = { x: innerWidth / 2, y: innerHeight / 2 };
+      pecas.forEach((p) => {
+        p.rT = Math.hypot(p.cx - C.x, p.cy - C.y); p.aT = Math.atan2(p.cy - C.y, p.cx - C.x);
+        p.rotT = (Math.random() - 0.5) * 6; p.atraso = Math.random() * 0.25;
+        p.el.style.visibility = 'visible';
+      });
+      const t0 = performance.now();
+      (function passo(agora) {
+        const t = (agora - t0) / ms;
+        let fim = true;
+        for (const p of pecas) {
+          const u = limitar((t - p.atraso) / 0.75, 0, 1);
+          if (u < 1) fim = false;
+          const e = 1 - Math.pow(1 - u, 3);
+          const r = p.rT * e;
+          const a = p.aT - 6 * (1 - e) * (1 - e);
+          p.el.style.transform = `translate3d(${(C.x + Math.cos(a) * r - p.cx).toFixed(1)}px,${(C.y + Math.sin(a) * r - p.cy).toFixed(1)}px,0) rotate(${(p.rotT * (1 - e)).toFixed(3)}rad) scale(${e.toFixed(3)})`;
+          p.el.style.opacity = u < 0.15 ? (u / 0.15).toFixed(2) : '1';
+        }
+        nucleo.style.setProperty('--k', Math.max(0, 1 - t * 1.6).toFixed(3));
+        if (fim) ok(); else requestAnimationFrame(passo);
+      })(t0);
+    });
   }
-  function veuEm(cx, cy, ligado, semTransicao) {
-    veu.style.setProperty('--cx', cx + 'px');
-    veu.style.setProperty('--cy', cy + 'px');
+
+  function desfazerQuebra() {
+    pecas.forEach((p) => p.el.remove());
+    pecas = [];
+    escondidos.forEach((el) => { el.style.visibility = ''; });
+    escondidos = [];
+  }
+
+  function veuEm(ligado, semTransicao) {
+    veu.style.setProperty('--cx', innerWidth / 2 + 'px');
+    veu.style.setProperty('--cy', innerHeight / 2 + 'px');
     if (semTransicao) veu.style.transition = 'none';
     veu.classList.toggle('on', ligado);
     if (semTransicao) { veu.getBoundingClientRect(); veu.style.transition = ''; }
   }
 
+  // ---------------------------------------------------------- entrar e sair
   P.entrar = async function () {
     if (P.estado !== 'fechado') return;
     P.estado = 'entrando';
     HTML.classList.add('bn-entrando');
     pararRolagem();
     const apiPronta = carregar();
-    const { r, cx, cy } = centroDaJanela();
-    const animar = bh.ok && !leve();
+    const animar = !leve();
     if (animar) {
-      bh.start();
-      puxar(cx, cy, true);
-      veuEm(cx, cy, true);
-      await espera(140);
-      soltarCanvas(r);
-      canvas.getBoundingClientRect();
-      canvas.style.transition = 'clip-path 1.15s cubic-bezier(.65,0,.35,1)';
-      canvas.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
-      await bh.zoomPara(18, 1350, 'entra'); // a sombra cobre a tela
+      const r = janela.getBoundingClientRect();
+      const impacto = P.impacto || { x: r.left + r.width / 2, y: r.top + r.height / 2, el: janela };
+      quebrarTela(impacto);
+      if (bh.ok) bh.stop();
+      await quadro();
+      await cair(impacto);          // tudo quebra e cai
+      veuEm(true);
+      nucleo.classList.add('on');
+      await engolir(1700);          // os pedaços são puxados para o centro
+      pecas.forEach((p) => { p.el.style.visibility = 'hidden'; });
     } else {
-      veuEm(cx, cy, true);
+      veuEm(true);
       await espera(500);
     }
     const api = await apiPronta;
     if (!api) { location.href = 'buraconegro.html'; return; }
     camada.hidden = false;
-    await api.entrar({ parte: P.parte });
+    await api.entrar({ parte: P.parte, inicio: 'longe' }); // o buraco negro chega de longe
     camada.classList.add('on');
     await espera(480);
-    // por baixo da camada, a página volta ao normal
+    nucleo.classList.remove('on');
     HTML.classList.remove('bn-entrando');
     HTML.classList.add('bn-aberto');
-    if (animar) { bh.stop(); devolverCanvas(); bh.stop(); }
-    devolverTexto(false);
-    veuEm(cx, cy, false, true);
     P.estado = 'aberto';
     try { iframe.focus(); iframe.contentWindow.focus(); } catch { /* nada */ }
     if (P.querSair) { P.querSair = false; P.sair(); }
@@ -724,35 +904,29 @@ const PORTAL = (() => {
     if (P.estado === 'entrando') { P.querSair = true; return; }
     if (P.estado !== 'aberto') return;
     P.estado = 'saindo';
-    const { r, cx, cy } = centroDaJanela();
-    const animar = bh.ok && !leve();
-    // por baixo da camada: o portal já "mergulhado" (a sombra cobrindo a tela) e o texto puxado
-    if (animar) {
-      soltarCanvas(r);
-      canvas.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
-      bh.setZoom(18);
-      bh.start();
-      puxar(cx, cy, false);
-    }
-    veuEm(cx, cy, true, true);
-    if (P.api) await P.api.sair(); // a câmera mergulha de volta até a sombra cobrir a tela
+    // se a tela mudou de tamanho lá dentro, os pedaços não sabem mais onde ficavam: só volta
+    const remonta = pecas.length && innerWidth === tela.w && innerHeight === tela.h && !leve();
+    if (!remonta) desfazerQuebra();
+    veuEm(true, true);
+    if (P.api) await P.api.sair({ fim: remonta ? 'longe' : 'perto' }); // a câmera se afasta até o buraco virar um ponto
+    if (remonta) { nucleo.style.setProperty('--k', '1'); nucleo.classList.add('on'); }
     camada.classList.remove('on');
     HTML.classList.remove('bn-aberto');
+    HTML.classList.add('bn-saindo');
     await espera(470);
     camada.hidden = true;
-    if (animar) {
-      canvas.style.transition = 'clip-path 1s cubic-bezier(.65,0,.35,1)';
-      canvas.style.clipPath = recorte(caixa);
-      veuEm(cx, cy, false);
-      devolverTexto(true);
-      await bh.zoomPara(1, 1000, 'sai');
-      devolverCanvas();
+    veuEm(false);
+    if (remonta) {
+      await remontar(1500);
+      nucleo.classList.remove('on');
+      desfazerQuebra();
     } else {
-      veuEm(cx, cy, false);
       await espera(500);
     }
+    if (bh.ok) { if (leve()) bh.renderOnce(); else bh.start(); }
+    HTML.classList.remove('bn-saindo');
     P.estado = 'fechado';
-    const botao = janela.querySelector('.bn-entrar');
+    const botao = $('.bn-botao');
     if (botao) botao.focus({ preventScroll: true });
   };
 

@@ -843,8 +843,8 @@ void main() {
     voltar.addEventListener('click', function (e) { e.preventDefault(); pedirParaSair(); });
   }
   var esperaParte = 0;
-  // entrar: a câmera começa colada no horizonte (a tela toda é sombra, como no fim do mergulho
-  // do portal) e vai se afastando até mostrar o buraco inteiro
+  // entrar: a câmera chega de longe (o buraco começa como um ponto no meio da tela, onde os pedaços
+  // da página caíram) — ou, com inicio: 'perto', sai de perto do horizonte e vai se afastando
   function entrar(opcoes) {
     opcoes = opcoes || {};
     clearTimeout(esperaParte);
@@ -853,29 +853,35 @@ void main() {
     marcarLista();
     PARTES.forEach(function (n) { forca[n] = 1; });
     desloc.x = desloc.y = 0;
-    cam.el = 0.95; cam.dist = 3.2; cam.roll = -0.32;
+    if (opcoes.inicio === 'perto') { cam.el = 0.95; cam.dist = 3.2; }
+    else { cam.el = 0.5; cam.dist = DIST_MAX; }
+    cam.roll = -0.32;
     alvo.az = cam.az; alvo.el = 0.22; alvo.dist = distanciaInicial(); alvo.roll = -0.32;
     vel.az = vel.el = 0;
     ultimoToque = performance.now();
     marcarVista('inclinado');
     congelado = false;
-    if (opcoes.parte) esperaParte = setTimeout(function () { abrir(opcoes.parte); }, 1400);
+    if (opcoes.parte) esperaParte = setTimeout(function () { abrir(opcoes.parte); }, opcoes.inicio === 'perto' ? 1400 : 2200);
     // resolve depois do primeiro quadro desenhado
     return new Promise(function (resolve) {
       requestAnimationFrame(function () { requestAnimationFrame(function () { resolve(); }); });
     });
   }
-  // sair: a câmera mergulha de volta até a sombra cobrir a tela, e para de desenhar
-  function sair() {
+  // sair: a câmera se afasta até o buraco virar um ponto (fim: 'longe') ou mergulha de volta até a
+  // sombra cobrir a tela (fim: 'perto'), e para de desenhar
+  function sair(opcoes) {
+    var longe = !opcoes || opcoes.fim !== 'perto';
     clearTimeout(esperaParte);
     if (aberta) { aberta = null; painel.classList.remove('on'); document.body.classList.remove('com-painel'); camAntes = null; marcarLista(); setTimeout(function () { if (!aberta) painel.hidden = true; }, 350); }
-    alvo.el = 0.95; alvo.dist = 3.2; alvo.roll = -0.32;
+    if (longe) { alvo.el = 0.5; alvo.dist = DIST_MAX; } else { alvo.el = 0.95; alvo.dist = 3.2; }
+    alvo.roll = -0.32;
     vel.az = vel.el = 0;
     ultimoToque = performance.now();
     var ini = performance.now();
     return new Promise(function (resolve) {
       (function espera() {
-        if ((cam.dist < 3.6 && Math.abs(cam.el - 0.95) < 0.08) || performance.now() - ini > 1600 || congelado) { congelado = true; resolve(); return; }
+        var chegou = longe ? cam.dist > DIST_MAX * 0.8 : cam.dist < 3.6 && Math.abs(cam.el - 0.95) < 0.08;
+        if (chegou || performance.now() - ini > 1800 || congelado) { congelado = true; resolve(); return; }
         requestAnimationFrame(espera);
       })();
     });

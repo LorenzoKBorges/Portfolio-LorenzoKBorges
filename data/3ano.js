@@ -9,7 +9,8 @@
      tag         subtítulo curto (opcional)
      area        submatéria dentro da matéria (ex.: "Química"), usada nos filtros
      texto       lista de parágrafos
-     midia       lista de { tipo: 'embed' | 'doc' | 'img', src, ratio?, alt? }
+     midia       lista de { tipo: 'embed' | 'doc' | 'img', src, ratio?, alt?, largura? }
+                 (largura: tamanho máximo em px, para imagens pequenas não ficarem borradas)
      links       lista de { label, href, estilo?: 'video' | 'github' }
      habilidades lista de [código, descrição]
      codigo      código-fonte exibido em bloco (opcional)
@@ -50,12 +51,23 @@ const PROJETO_BP = {
   ]
 };
 
+const HACKATHON_NSC = {
+  titulo: 'Hackathon Tech SC · NSC',
+  tag: 'Hackathon interdisciplinar',
+  texto: [
+    'A atividade consistiu na participação em um hackathon interdisciplinar, a partir de um desafio proposto pela Tech SC, da NSC. O projeto integrou conhecimentos de Implementação, Manutenção e Testes de Sistemas na elaboração de uma solução para aproximar a empresa do público jovem. A experiência estimulou a criatividade, a colaboração e a aplicação prática dos conhecimentos técnicos.'
+  ],
+  midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHaJSZi0_M/3G_fZEtHD3Q8ICoJ1kW25g/view?embed' }],
+  links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHaJSZi0_M/3G_fZEtHD3Q8ICoJ1kW25g/view' }],
+  hashtags: ['Hackathon', 'TechSC', 'NSC']
+};
+
 const PORTFOLIO = {
   basicas: [
     {
       id: 'matematica',
       nome: 'Matemática',
-      desc: 'Geometria espacial, estatística, combinatória e probabilidade.',
+      desc: 'Geometria espacial, estatística, combinatória, probabilidade e trigonometria.',
       atividades: [
         {
           titulo: 'Análise do filme Quebrando a Banca',
@@ -105,6 +117,21 @@ const PORTFOLIO = {
             ['H27', 'Compreender informações estatísticas provenientes de naturezas distintas (social, econômica, política ou científica) e formular juízos com base nessas informações.'],
             ['H28', 'Calcular medidas de tendência central e de dispersão de um conjunto de dados para aplicá-las e analisá-las em situações diversas no contexto das ciências, das tecnologias, das atividades pessoais e profissionais.'],
             ['H29', 'Construir tabelas e gráficos com recursos tecnológicos que permitam simplificar cálculos, facilitar a leitura e a compreensão das informações, para análise da realidade.']
+          ]
+        },
+        {
+          titulo: 'Ciclo Trigonométrico',
+          tag: 'Equipamento educativo',
+          area: 'Trigonometria',
+          texto: [
+            'A atividade envolveu o estudo do ciclo trigonométrico, com foco em radianos, seno e cosseno. Como aplicação prática, desenvolvemos um equipamento educativo para facilitar o ensino desses conceitos, com o objetivo de disponibilizá-lo a escolas públicas e contribuir para uma aprendizagem mais acessível e interativa da matemática.'
+          ],
+          midia: [{ tipo: 'doc', src: 'https://docs.google.com/document/d/1xmoG1FT1eMc-ZR6JHD68POlnHsZsSo4bPQ7pU6dT5nI/preview?tab=t.0' }],
+          links: [{ label: 'Abrir documento', href: 'https://docs.google.com/document/d/1xmoG1FT1eMc-ZR6JHD68POlnHsZsSo4bPQ7pU6dT5nI/preview?tab=t.0' }],
+          habilidades: [
+            ['C2', 'Reconhecer e utilizar a linguagem algébrica e suas representações como a linguagem das ciências, necessária para expressar a relação entre grandezas e criar modelos descritivos permitindo conexões da matemática com fenômenos, sistemas naturais e tecnológicos.'],
+            ['H5', 'Ler e interpretar diferentes linguagens e representações envolvendo variações de grandezas.'],
+            ['H16', 'Compreender e construir modelos que correspondem a fenômenos periódicos.']
           ]
         }
       ]
@@ -181,6 +208,35 @@ const PORTFOLIO = {
           links: [{ label: 'Abrir documento', href: 'https://docs.google.com/document/d/1YJ4BYgtgcY8ZsDcVTCHs-DOE0R6t8tKqTef5zFQbtDw/edit?usp=sharing' }],
           habilidades: [
             ['H25', 'Interpretar textos em Língua Estrangeira Moderna (Inglês).']
+          ]
+        },
+        {
+          titulo: 'Primavera nos Dentes',
+          tag: 'Jogo interativo · Secos e Molhados',
+          area: 'Literatura',
+          texto: [
+            'A atividade consistiu na criação de um jogo interativo sobre o álbum Primavera nos Dentes, da banda Secos e Molhados, uma das leituras obrigatórias da UFSC. O jogo explorou o processo de construção e interpretação da obra, unindo literatura, música e tecnologia de forma criativa.'
+          ],
+          midia: [{ tipo: 'embed', src: 'https://lorenzokborges.github.io/literaturaweb-atv-linguagens/' }],
+          links: [{ label: 'Jogar em tela cheia', href: 'https://lorenzokborges.github.io/literaturaweb-atv-linguagens/' }],
+          habilidades: [
+            ['C3', 'Articular aspectos das identidades em textos e manifestações artísticas e culturais, considerando as práticas sociais e as linguagens utilizadas.'],
+            ['H15', 'Produzir trabalhos individuais e coletivos, explorando materiais e técnicas ligados ao universo das composições artísticas e de práticas corporais.'],
+            ['H16', 'Relacionar práticas corporais e artísticas à própria vida, ao convívio social e à formação de identidades.']
+          ],
+          hashtags: ['Literatura', 'UFSC', 'SecosEMolhados']
+        },
+        {
+          titulo: 'Redação: leitura crítica',
+          tag: 'Plataforma Imaginie · 880 pontos',
+          area: 'Redação',
+          texto: [
+            'A redação, desenvolvida no modelo ENEM, abordou os desafios para o desenvolvimento da leitura crítica em uma sociedade marcada pelo consumo acelerado de informações. Com uma pontuação de 880 pontos, o texto explorou a importância da interpretação consciente e da análise das informações diante do excesso de conteúdos disponíveis. A atividade contribuiu para aprimorar a argumentação e a reflexão sobre o papel da leitura crítica na sociedade contemporânea.'
+          ],
+          midia: [{ tipo: 'img', src: 'imagens/redacao-imaginie.png', largura: 420, alt: 'Nota 880 na plataforma Imaginie, com a nota de cada competência (média do tema: 698)' }],
+          habilidades: [
+            ['C4', 'Produzir textos orais e escritos, utilizando-os como meio de acesso e permanência no mundo do trabalho, respondendo aos diferentes propósitos da comunicação.'],
+            ['H22', 'Produzir textos técnicos de acordo com uma estrutura estabelecida.']
           ]
         }
       ]
@@ -288,6 +344,57 @@ const PORTFOLIO = {
             ['H22', 'Analisar, na perspectiva humana e social, as principais características e dinâmicas dos fluxos da sociedade.'],
             ['H10', 'Compreender as transformações no mundo do trabalho, geradas por mudanças na ordem econômica.']
           ]
+        },
+        {
+          titulo: 'Guerra Fria',
+          tag: 'Apresentação Digital',
+          area: 'História',
+          texto: [
+            'A atividade abordou a Guerra Fria, analisando os aspectos positivos e negativos do período, além dos principais acontecimentos envolvendo os Estados Unidos e a União Soviética. A proposta permitiu compreender as disputas políticas, econômicas e ideológicas entre as duas potências, bem como suas consequências para o mundo.'
+          ],
+          midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHazCYGRws/gRQuf7JJbmlH9_2b3ZtRMA/view?embed' }],
+          links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHazCYGRws/gRQuf7JJbmlH9_2b3ZtRMA/view' }],
+          habilidades: [
+            ['C5', 'H28, H30, H32'],
+            ['H28', 'Analisar as diversas fontes de informação e a influência na formação da opinião do indivíduo e na construção da vida em sociedade.'],
+            ['H30', 'Analisar as lutas sociais e conquistas obtidas no que se refere às mudanças nas legislações ou nas políticas públicas.'],
+            ['H32', 'Relacionar ética, moral, cidadania e democracia na organização das sociedades.'],
+            ['C6', 'H39, H40'],
+            ['H39', 'Relacionar o papel das instituições sociais às soluções para problemas políticos, econômicos, sociais e ambientais no contexto da sociedade brasileira.'],
+            ['H40', 'Analisar o processo de formação das instituições sociais e políticas, compreendendo seu papel na sociedade.']
+          ],
+          hashtags: ['História', 'GuerraFria']
+        },
+        {
+          titulo: 'Nova Capital',
+          tag: 'Nova Buriti · Era JK',
+          area: 'História',
+          texto: [
+            'A atividade partiu do estudo do governo de Juscelino Kubitschek e da construção de Brasília, propondo a criação de uma nova capital fictícia, chamada Nova Buriti, no Mato Grosso. O trabalho envolveu pensar na organização e no planejamento de uma cidade, explorando os desafios e as possibilidades de construir uma nova capital para o país.'
+          ],
+          midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHZH8czqD0/ddaBtp-ViCCKD-Z3qP_stg/view?embed', ratio: '1/1' }],
+          links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHZH8czqD0/ddaBtp-ViCCKD-Z3qP_stg/view' }],
+          habilidades: [
+            ['H36', 'Propor interpretações e soluções para problemas identificados no contexto social brasileiro.'],
+            ['H39', 'Relacionar o papel das instituições sociais às soluções para problemas políticos, econômicos, sociais e ambientais no contexto da sociedade brasileira.'],
+            ['H40', 'Analisar o processo de formação das instituições sociais e políticas, compreendendo seu papel na sociedade.']
+          ]
+        },
+        {
+          titulo: 'Júri da Era Vargas',
+          tag: 'Júri simulado',
+          area: 'História',
+          texto: [
+            'A atividade consistiu em um júri simulado sobre a Era Vargas, abordando aspectos como economia, populismo, censura e perseguição política. Atuando como promotor, defendi Vargas por meio de argumentos históricos e participei de um debate sobre as contradições de seu governo. A experiência contribuiu para o desenvolvimento da argumentação e do pensamento crítico.'
+          ],
+          midia: [{ tipo: 'img', src: 'imagens/juri-era-vargas.jpg', alt: 'Júri simulado no auditório, com o retrato de Getúlio Vargas no telão' }],
+          links: [{ label: 'Ver foto', href: 'imagens/juri-era-vargas.jpg' }],
+          habilidades: [
+            ['H30', 'Analisar as lutas sociais e conquistas obtidas no que se refere às mudanças nas legislações ou nas políticas públicas.'],
+            ['H27', 'Analisar hipóteses e questões ambientais, sociais, econômicas, políticas e culturais, a partir de leituras e debates.'],
+            ['H26', 'Comparar pontos de vista e ações sobre práticas do indivíduo ou grupo social em diferentes contextos.']
+          ],
+          hashtags: ['História', 'EraVargas', 'Debate']
         }
       ]
     },
@@ -426,6 +533,58 @@ const PORTFOLIO = {
             ['H9', 'Explicar os conceitos de energia, matéria, vida e transformação para explicar fenômenos naturais e procedimentos tecnológicos.'],
             ['H11', 'Empregar procedimentos e práticas de observação, levantamento de hipótese, experimentação, coleta de dados e conclusões para resolução de problemas relacionados às Ciências da Natureza.']
           ]
+        },
+        {
+          titulo: 'Ciclos Biogeoquímicos',
+          tag: 'Desastres ambientais e enchentes',
+          area: 'Biologia',
+          texto: [
+            'A atividade relacionou os ciclos biogeoquímicos aos desastres ambientais, com foco nas cidades que sofreram enchentes. O trabalho permitiu compreender como esses fenômenos afetam o equilíbrio dos ecossistemas e como as ações humanas podem intensificar seus impactos.'
+          ],
+          midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHTY4AB9uM/RoDWr2Z2fR5GNXD1WsTMaw/view?embed' }],
+          links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHTY4AB9uM/RoDWr2Z2fR5GNXD1WsTMaw/view' }],
+          habilidades: [
+            ['C1', 'Compreender as ciências naturais e as tecnologias como construções humanas associadas à cultura dos povos e suas visões de mundo.'],
+            ['H4', 'Identificar, em textos, diagramas, gráficos, imagens e tabelas, informações relevantes para compreender um fenômeno ou conceito relacionado às Ciências da Natureza.'],
+            ['C2', 'Aplicar os conceitos fundamentais e estruturas procedimentais das Ciências da Natureza na explicação de fenômenos cotidianos, bem como dominar processos e práticas da investigação científica.'],
+            ['H11', 'Empregar procedimentos e práticas de observação, levantamento de hipótese, experimentação, coleta de dados e conclusões para resolução de problemas relacionados às Ciências da Natureza.'],
+            ['C5', 'Determinar as características das tecnologias associadas às Ciências da Natureza aplicadas em diferentes serviços ou contextos.'],
+            ['H24', 'Descrever as propriedades físicas, químicas e/ou biológicas dos materiais relacionando-os às finalidades às quais se destinam.']
+          ],
+          hashtags: ['Biologia', 'MeioAmbiente', 'Enchentes']
+        },
+        {
+          titulo: 'Magnetismo no Mundo Real',
+          tag: 'Infográfico · Micro-ondas',
+          area: 'Física',
+          texto: [
+            'A atividade explorou a presença do magnetismo no cotidiano, permitindo escolher um dispositivo em que esse fenômeno está presente. Desenvolvemos um infográfico sobre o magnetismo no micro-ondas, explicando sua aplicação e importância no funcionamento do aparelho.'
+          ],
+          midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHYFEEVUv0/EbLdm10Awny3_FalS3uAKQ/view?embed', ratio: '9/16' }],
+          links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHYFEEVUv0/EbLdm10Awny3_FalS3uAKQ/view' }],
+          habilidades: [
+            ['C5', 'Determinar as características das tecnologias associadas às Ciências da Natureza aplicadas em diferentes serviços ou contextos produtivos: indústria, manufatura, agricultura, agroindústria, extrativismo.'],
+            ['H26', 'Utilizar manuais para conhecer os processos de instalação e operação de diferentes equipamentos.'],
+            ['H27', 'Executar testes de controle para a comparação de serviços, materiais e produtos, utilizando parâmetros como custo e eficiência, empregabilidade, efeito colateral, riscos e benefícios.'],
+            ['H28', 'Reconhecer e utilizar nomenclatura e códigos científicos e tecnológicos para caracterizar materiais, substâncias e processos.']
+          ]
+        },
+        {
+          titulo: 'Óleos Essenciais',
+          tag: 'Vídeo + e-book',
+          area: 'Química',
+          texto: [
+            'A atividade prática envolveu a extração de óleo essencial do manjericão e o estudo dos processos utilizados. Durante o desenvolvimento, produzimos vídeos para registrar as etapas e, ao final, organizamos os conhecimentos adquiridos em um e-book. O trabalho permitiu explorar, na prática, conceitos relacionados à química e à extração de substâncias naturais.'
+          ],
+          midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHWlClKlWc/ZLldwGaQmNxGkv3R3gvPOg/view?embed', ratio: '16/25' }],
+          links: [{ label: 'Ver e-book no Canva', href: 'https://www.canva.com/design/DAHWlClKlWc/ZLldwGaQmNxGkv3R3gvPOg/view' }],
+          habilidades: [
+            ['C5', 'Determinar as características das tecnologias associadas às Ciências da Natureza aplicadas em diferentes serviços ou contextos produtivos: indústria, manufatura, agricultura, agroindústria, extrativismo.'],
+            ['H12', 'Relacionar informações para construir modelos em Ciência e Tecnologia.'],
+            ['H24', 'Descrever propriedades físicas, químicas e/ou biológicas dos materiais, relacionando-as às suas finalidades.'],
+            ['H25', 'Identificar matérias-primas e etapas de transformação, descrevendo processos físicos, químicos e/ou biológicos.']
+          ],
+          hashtags: ['Química', 'Extração', 'Manjericão']
         }
       ]
     }
@@ -454,13 +613,13 @@ const PORTFOLIO = {
       id: 'implantacao',
       nome: 'Implantação de Sistemas',
       desc: 'Deploy, ambientes e entrega de software.',
-      atividades: []
+      atividades: [HACKATHON_NSC]
     },
     {
       id: 'manutencao',
       nome: 'Manutenção de Sistemas',
       desc: 'Correção, evolução e suporte de sistemas.',
-      atividades: []
+      atividades: [HACKATHON_NSC]
     },
     {
       id: 'aplicativos',
@@ -472,7 +631,7 @@ const PORTFOLIO = {
       id: 'testes',
       nome: 'Testes de Sistemas',
       desc: 'QA, testes unitários e de integração.',
-      atividades: []
+      atividades: [HACKATHON_NSC]
     },
     {
       id: 'iot',

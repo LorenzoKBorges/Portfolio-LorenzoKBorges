@@ -111,7 +111,9 @@ function renderCertificados() {
 
 function midiaHTML(m) {
   if (m.tipo === 'img') {
-    return `<button class="media media-img" data-zoom="${esc(m.src)}" aria-label="Ampliar imagem"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy"></button>`;
+    // largura: para imagens pequenas, que esticadas ficariam borradas
+    const largura = m.largura ? ` style="width:min(100%, ${Number(m.largura)}px)"` : '';
+    return `<button class="media media-img${m.largura ? ' media-img-pequena' : ''}" data-zoom="${esc(m.src)}" aria-label="Ampliar imagem"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy"${largura}></button>`;
   }
   const ratio = m.ratio || (m.tipo === 'doc' ? '3/4' : '16/9');
   return `<div class="media media-embed" style="aspect-ratio:${ratio}"><iframe loading="lazy" src="${esc(m.src)}" allowfullscreen allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="Material da atividade"></iframe></div>`;

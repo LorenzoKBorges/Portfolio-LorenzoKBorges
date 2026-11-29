@@ -4,8 +4,8 @@
  *   id           — identificador
  *   nome         — nome da atividade
  *   constelacao  — o desenho das estrelas (livro, engrenagem, rei, cerebro, codigo, pulpito, notas)
- *   ceu          — nome da constelação, escrito embaixo da lente
- *   texto        — os parágrafos (dois: um de cada lado da lente)
+ *   ceu          — nome da constelação, escrito embaixo da projeção
+ *   texto        — os parágrafos (dois: um de cada lado da projeção; no celular aparece só o segundo)
  *   foto         — caminho da foto (null: aparece o espaço reservado)
  */
 window.EXTRAS = [

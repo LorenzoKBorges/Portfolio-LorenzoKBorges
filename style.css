@@ -670,62 +670,49 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
 .feature-where { margin-top: 8px; font: 500 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
 
 /* Sobre */
-/* ------------------------------------------------- extracurriculares (constelações no telescópio) */
-/* A parte de baixo fica presa na tela (sticky) e, rolando a página, o trilho de painéis anda para o
-   lado; o telescópio fica no canto, mira a lente da vez e as linhas do campo de visão vão até ela. */
+/* ------------------------------------------------- extracurriculares (constelações projetadas) */
+/* A parte de baixo fica presa na tela (sticky). O telescópio do canto projeta uma mancha de luz suave
+   no meio da tela preta, com a constelação; rolando a página, as estrelas se desmancham e formam a
+   próxima constelação, e os textos se reorganizam. */
 #extras .section-title { font-size: clamp(34px, 6.4vw, 100px); hyphens: manual; }
 .ex-rolagem { position: relative; margin-top: clamp(24px, 4vw, 48px); }
 .ex-palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.ex-trilho { position: absolute; inset: 0 auto 0 0; display: flex; height: 100%; will-change: transform; z-index: 2; }
-.ex-painel {
-  position: relative; flex: none; width: 100vw; height: 100%;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 3.5vw, 56px);
-  padding: 96px max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))) 120px;
+.ex-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.ex-esq, .ex-dir {
+  position: absolute; top: 50%; z-index: 2; display: grid; gap: 18px; width: min(330px, 24vw);
+  transform: translateY(-50%);
 }
-.ex-esq, .ex-dir { display: grid; gap: 18px; align-content: center; min-width: 0; }
-.ex-esq { justify-items: start; }
-.ex-dir { justify-items: end; text-align: right; }
+.ex-esq { left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); justify-items: start; }
+.ex-dir { right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); justify-items: end; text-align: right; }
 .ex-caixa { display: grid; gap: 8px; padding: 16px 20px; border: 2px solid var(--red); background: rgba(0, 0, 0, .55); box-shadow: 6px 6px 0 var(--wine); }
 .ex-k { font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--sand); }
-.ex-nome { margin: 0; font: 800 clamp(24px, 2.8vw, 40px)/1 var(--display); letter-spacing: -.035em; text-transform: uppercase; }
+.ex-nome { margin: 0; min-height: 1em; font: 800 clamp(24px, 2.6vw, 38px)/1 var(--display); letter-spacing: -.035em; text-transform: uppercase; }
 .ex-area { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red-ink); }
-.ex-texto { margin: 0; max-width: 34ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.ex-area:empty { display: none; }
+.ex-texto { margin: 0; max-width: 34ch; min-height: 3.2em; color: var(--muted); font-size: 16px; line-height: 1.6; }
 .ex-foto {
-  display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 4 / 3;
+  position: relative; display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 4 / 3; overflow: hidden;
   border: 2px dashed rgba(229, 229, 229, .25); background: rgba(0, 0, 0, .35);
   font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
 }
-.ex-foto img { width: 100%; height: 100%; object-fit: cover; }
-
-/* a lente do telescópio: um círculo com aro, retícula e a constelação */
-.ex-lente { margin: 0; display: grid; justify-items: center; gap: 36px; }
-.ex-vidro {
-  position: relative; width: min(54vh, 36vw); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, #140a26 0, #090514 55%, #050309 100%);
-  box-shadow: 0 0 0 10px #1c1f27, 0 0 0 11px rgba(229, 229, 229, .25), 0 0 0 22px rgba(10, 12, 18, .85), 0 0 60px 10px rgba(118, 43, 130, .25), inset 0 0 40px 14px rgba(0, 0, 0, .8);
-  overflow: hidden;
+.ex-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex-legenda {
+  position: absolute; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); white-space: nowrap;
+  font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
 }
-.ex-vidro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ex-lente figcaption { position: relative; z-index: 1; font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); text-align: center; }
-.ex-lente figcaption b { color: var(--sand); font-weight: 500; }
-.ex-reticula { fill: none; stroke: rgba(226, 201, 171, .14); stroke-width: .25; }
-.ex-fundo-estrela { fill: #d9d2ff; }
-.ex-linha { fill: none; stroke: rgba(243, 217, 164, .75); stroke-width: .42; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.ex-estrela { fill: #fff6dc; transform-box: fill-box; transform-origin: center; transform: scale(0); }
-.ex-brilho { fill: url(#ex-brilho); transform-box: fill-box; transform-origin: center; transform: scale(0); }
-.ex-painel.acesa .ex-linha { animation: ex-traco 1s var(--ease) forwards; animation-delay: calc(.25s + var(--d, 0) * 70ms); }
-.ex-painel.acesa .ex-estrela, .ex-painel.acesa .ex-brilho { animation: ex-acende .6s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 60ms); }
-.ex-painel.acesa .ex-brilho { animation: ex-acende .6s var(--ease) forwards, ex-pisca 3.2s ease-in-out infinite; animation-delay: calc(var(--d, 0) * 60ms), calc(1s + var(--d, 0) * 230ms); }
-@keyframes ex-traco { to { stroke-dashoffset: 0; } }
-@keyframes ex-acende { to { transform: scale(1); } }
-@keyframes ex-pisca { 50% { opacity: .45; } }
-html.lite .ex-linha, html.lite .ex-estrela, html.lite .ex-brilho { animation: none !important; stroke-dashoffset: 0; transform: none; }
-@media (prefers-reduced-motion: reduce) { .ex-linha, .ex-estrela, .ex-brilho { animation: none !important; stroke-dashoffset: 0; transform: none; } }
+.ex-legenda b { color: var(--sand); font-weight: 500; }
 
-/* o telescópio no canto e as linhas do campo de visão */
-.ex-cone { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-.ex-cone-linhas { fill: none; stroke: rgba(229, 229, 229, .38); stroke-width: 1.2; }
-.ex-cone-luz { fill: url(#ex-feixe); }
+/* os textos "se organizam": as palavras entram uma a uma, saindo do borrão */
+.ex-palavra { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(5px); animation: ex-palavra .6s var(--ease) forwards; animation-delay: calc(var(--i) * 22ms); }
+@keyframes ex-palavra { to { opacity: 1; transform: none; filter: none; } }
+.ex-saindo { transition: opacity .18s ease, filter .18s ease; opacity: 0; filter: blur(4px); }
+.ex-foto.troca { animation: ex-foto .7s var(--ease); }
+@keyframes ex-foto { from { opacity: 0; transform: scale(.94); filter: blur(6px); } }
+html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) { .ex-palavra { animation: none; opacity: 1; transform: none; filter: none; } .ex-foto.troca { animation: none; } }
+
+/* o telescópio no canto */
 .ex-telescopio { position: absolute; left: clamp(8px, 3vw, 48px); bottom: clamp(8px, 2vh, 24px); width: clamp(110px, 12vw, 180px); z-index: 3; pointer-events: none; }
 .ex-telescopio svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ex-telescopio path, .ex-telescopio rect, .ex-telescopio circle { fill: #11131a; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -735,28 +722,24 @@ html.lite .ex-linha, html.lite .ex-estrela, html.lite .ex-brilho { animation: no
 /* guia: contagem e barra de progresso */
 .ex-guia {
   position: absolute; left: 50%; bottom: clamp(18px, 4vh, 40px); z-index: 3; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 14px;
+  display: flex; align-items: center; gap: 14px; white-space: nowrap;
   font: 500 12px/1 var(--mono); letter-spacing: .12em; color: var(--muted);
 }
-.ex-seta { font-size: 18px; color: var(--paper); }
 .ex-contagem b { color: var(--paper); font-weight: 500; }
 .ex-barra { position: relative; width: clamp(80px, 12vw, 180px); height: 2px; background: rgba(229, 229, 229, .18); }
 .ex-barra i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--sand); }
+.ex-dica { font-size: 10px; text-transform: uppercase; color: var(--dim); }
 
 @media (max-width: 860px) {
-  .ex-painel {
-    grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: center; gap: 18px;
-    padding: 78px var(--gutter) 96px;
-  }
-  .ex-esq { justify-items: start; }
-  .ex-dir { justify-items: start; text-align: left; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 14px; }
+  .ex-esq, .ex-dir { width: auto; left: var(--gutter); right: var(--gutter); transform: none; }
+  .ex-esq { top: 76px; }
+  .ex-esq .ex-texto { display: none; } /* no celular, um texto só (o de baixo) */
   .ex-caixa { padding: 12px 14px; box-shadow: 4px 4px 0 var(--wine); }
-  .ex-texto { font-size: 14px; }
-  .ex-esq .ex-texto { display: none; } /* no celular, um texto só (o da direita, embaixo da lente) */
-  .ex-foto { width: 120px; }
-  .ex-vidro { width: min(74vw, 40svh); }
-  .ex-telescopio { width: 84px; }
-  .ex-guia { gap: 10px; }
+  .ex-dir { top: auto; bottom: 64px; grid-template-columns: minmax(0, 1fr) 110px; align-items: end; gap: 14px; justify-items: start; text-align: left; }
+  .ex-texto { font-size: 14px; min-height: 0; }
+  .ex-foto { width: 110px; padding: 6px; text-align: center; font-size: 10px; }
+  .ex-telescopio { width: 66px; left: 10px; bottom: 196px; } /* acima do texto de baixo */
+  .ex-dica { display: none; }
 }
 
 /* ------------------------------------------------- "Ver mais sobre mim" (Sobre mim em 3D) */

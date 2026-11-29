@@ -247,22 +247,21 @@
         </section>
         <div class="ex-rolagem" id="ex-rolagem" data-banna-skip>
             <div class="ex-palco">
-                <svg class="ex-cone" id="ex-cone" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="ex-feixe" x1="0" y1="1" x2="1" y2="0">
-                            <stop offset="0" stop-color="#E2C9AB" stop-opacity=".02"/>
-                            <stop offset="1" stop-color="#E2C9AB" stop-opacity=".09"/>
-                        </linearGradient>
-                        <radialGradient id="ex-brilho">
-                            <stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/>
-                            <stop offset=".35" stop-color="#f3d9a4" stop-opacity=".45"/>
-                            <stop offset="1" stop-color="#f3d9a4" stop-opacity="0"/>
-                        </radialGradient>
-                    </defs>
-                    <path class="ex-cone-luz" d=""></path>
-                    <path class="ex-cone-linhas" d=""></path>
-                </svg>
-                <div class="ex-trilho" id="ex-trilho"></div>
+                <!-- o feixe do telescópio, a mancha de luz projetada e as estrelas (desenhados em script.js) -->
+                <canvas class="ex-ceu" id="ex-ceu" aria-hidden="true"></canvas>
+                <div class="ex-esq">
+                    <div class="ex-caixa">
+                        <span class="ex-k" id="ex-k"></span>
+                        <h3 class="ex-nome" id="ex-nome"></h3>
+                        <span class="ex-area" id="ex-area"></span>
+                    </div>
+                    <p class="ex-texto" id="ex-texto1"></p>
+                </div>
+                <p class="ex-legenda" id="ex-legenda" aria-hidden="true"></p>
+                <div class="ex-dir">
+                    <p class="ex-texto" id="ex-texto2"></p>
+                    <div class="ex-foto" id="ex-foto"></div>
+                </div>
                 <div class="ex-telescopio" id="ex-telescopio" aria-hidden="true">
                     <svg viewBox="0 0 200 200">
                         <g class="ex-tripe">
@@ -280,10 +279,9 @@
                     </svg>
                 </div>
                 <div class="ex-guia" aria-hidden="true">
-                    <span class="ex-seta">←</span>
                     <span class="ex-contagem"><b id="ex-atual">01</b> / <span id="ex-total">07</span></span>
                     <span class="ex-barra"><i id="ex-progresso"></i></span>
-                    <span class="ex-seta">→</span>
+                    <span class="ex-dica">Role para mudar a constelação</span>
                 </div>
             </div>
         </div>

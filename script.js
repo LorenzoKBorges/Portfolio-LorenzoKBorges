@@ -1319,8 +1319,23 @@ if (!HTML.classList.contains('intro')) {
 }
 
 // Sistemas solares: ao voltar de sistemas.html, o site abre direto (sem a abertura) e na faixa de onde a pessoa saiu
-$('#ver-sistemas').addEventListener('click', () => {
+// Clicar na faixa: uma onda de nebulosas atravessa a tela e empurra o que está nela (nebulosa.js);
+// quando ela cobre tudo, abre sistemas.html (que começa coberta pela mesma nebulosa)
+const EMPURRADOS_PELA_ONDA = [
+  '.nav', '.hero-stage > *', '.hero-foot > *', '.hero-stats', '.ver-sistemas', '.section-head > *', '.track',
+  '.feature-row > *', '.about-text > *', '.about-doc', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
+].join(', ');
+$('#ver-sistemas').addEventListener('click', (e) => {
   try { sessionStorage.setItem('lkb-sistemas', '1'); } catch { /* sem armazenamento: a abertura aparece de novo */ }
+  if (!window.Nebulosa || !window.Nebulosa.ligada() || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  pararRolagem();
+  // adianta o carregamento dos sistemas enquanto a onda passa
+  const pre = document.createElement('link');
+  pre.rel = 'prefetch';
+  pre.href = 'sistemas/sistemas.js';
+  document.head.append(pre);
+  window.Nebulosa.ir('sistemas.html', EMPURRADOS_PELA_ONDA);
 });
 addEventListener('pageshow', (e) => {
   // voltou pelo botão do navegador com a página guardada na memória: não precisa da marca

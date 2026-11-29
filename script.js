@@ -963,6 +963,506 @@ addEventListener('resize', () => {
 }, { passive: true });
 $('#hero-photo').addEventListener('load', () => { if (BH.ok) BH.refresh(); });
 
+// ---------------------------------------------------------------- extracurriculares (constelações projetadas)
+
+// Cada extracurricular é uma constelação. A parte de baixo da seção fica presa na tela: o telescópio
+// do canto projeta uma mancha de luz suave no meio da tela preta, com a constelação. Rolando a
+// página, as estrelas se desmancham e voam para formar a próxima constelação, e os textos se
+// reorganizam. Textos e fotos: data/extras.js.
+
+// Os desenhos, em coordenadas de 0 a 100: o contorno da figura (cada vértice vira uma estrela, ligada
+// às vizinhas por uma linha fraca, e entre elas fica uma poeira de estrelas menores) e as estrelas
+// principais (as mais brilhantes).
+const CONSTELACOES = (() => {
+  const elipse = (cx, cy, rx, ry, giro = 0, n = 10) => {
+    const g = (giro * Math.PI) / 180, c = Math.cos(g), s = Math.sin(g), pts = [];
+    for (let k = 0; k <= n; k++) {
+      const a = (k / n) * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+      pts.push([cx + x * c - y * s, cy + x * s + y * c]);
+    }
+    return pts;
+  };
+  const espelho = (pts) => pts.map(([x, y]) => [100 - x, y]);
+  const engrenagem = () => {
+    const g = Math.PI / 180, pt = (a, r) => [50 + Math.cos(a * g) * r, 50 + Math.sin(a * g) * r];
+    const dentes = [], principais = [];
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45 - 90;
+      dentes.push(pt(a - 14, 30), pt(a - 8, 39), pt(a + 8, 39), pt(a + 14, 30));
+      principais.push(pt(a + (i % 2 ? 8 : -8), 39));
+    }
+    dentes.push(dentes[0]);
+    principais.push([50, 50]);
+    return { contorno: [dentes, elipse(50, 50, 11, 11)], principais };
+  };
+  // metade direita do rei (de cima para baixo); a esquerda é o espelho
+  const reiDireita = [[50, 19], [58, 20], [64, 25], [60, 33], [64, 36], [64, 40], [57, 41], [57, 49], [60, 63], [64, 75], [69, 78], [69, 82], [75, 86], [75, 92]];
+  return {
+    // livro aberto e uma pena escrevendo
+    livro: {
+      contorno: [
+        [[16, 44], [24, 38], [36, 37], [50, 44], [64, 37], [76, 38], [84, 44]],
+        [[18, 66], [30, 61], [42, 62], [50, 68], [58, 62], [70, 61], [82, 66]],
+        [[16, 44], [18, 66]], [[84, 44], [82, 66]], [[50, 44], [50, 68]],
+        [[24, 47], [42, 47]], [[24, 53], [40, 53]], [[58, 47], [76, 47]], [[60, 53], [76, 53]],
+        [[80, 10], [71, 21], [63, 33], [59, 41]], [[80, 10], [77, 20], [71, 21]],
+      ],
+      principais: [[16, 44], [36, 37], [50, 44], [64, 37], [84, 44], [82, 66], [50, 68], [18, 66], [80, 10], [59, 41]],
+    },
+    engrenagem: engrenagem(),
+    // o rei do xadrez: coroa com a cruz, colar, corpo e base
+    rei: {
+      contorno: [
+        [...reiDireita, ...espelho(reiDireita).reverse()],
+        [[36, 36], [64, 36]], [[31, 82], [69, 82]],
+        [[50, 19], [50, 4]], [[44, 9.5], [56, 9.5]],
+      ],
+      principais: [[50, 4], [44, 9.5], [56, 9.5], [64, 25], [36, 25], [60, 63], [40, 63], [75, 92], [25, 92]],
+    },
+    // um cérebro de lado: lobos, sulcos, cerebelo e tronco
+    cerebro: {
+      contorno: [
+        [[24, 62], [16, 52], [15, 40], [20, 30], [28, 23], [38, 18], [48, 17], [57, 15], [67, 17], [76, 22], [83, 30], [86, 40], [85, 50], [80, 57], [72, 60], [78, 66], [74, 73], [64, 74], [58, 68], [48, 68], [38, 69], [30, 67], [24, 62]],
+        [[58, 68], [60, 79], [62, 88]], [[64, 74], [65, 86]],
+        [[53, 16], [50, 29], [54, 39], [50, 50]],
+        [[24, 52], [37, 46], [51, 52], [64, 54]],
+        [[35, 20], [37, 31], [30, 39]], [[71, 19], [68, 31], [74, 42]],
+        [[62, 66], [76, 66]],
+      ],
+      principais: [[15, 40], [38, 18], [67, 17], [86, 40], [74, 73], [62, 88], [24, 62], [50, 29], [37, 46]],
+    },
+    // </>
+    codigo: {
+      contorno: [[[34, 30], [14, 50], [34, 70]], [[60, 22], [42, 78]], [[66, 30], [86, 50], [66, 70]]],
+      principais: [[34, 30], [14, 50], [34, 70], [60, 22], [42, 78], [66, 30], [86, 50], [66, 70]],
+    },
+    // o púlpito: tampo, corpo com um brasão, base e o microfone
+    pulpito: {
+      contorno: [
+        [[16, 30], [84, 30], [84, 37], [16, 37], [16, 30]],
+        [[23, 37], [30, 84]], [[77, 37], [70, 84]],
+        [[24, 84], [76, 84], [76, 91], [24, 91], [24, 84]],
+        elipse(50, 58, 8, 8),
+        [[60, 30], [61, 22], [57, 15], [52, 12]], elipse(49, 11, 3, 2.4, -20, 6),
+      ],
+      principais: [[16, 30], [84, 30], [24, 91], [76, 91], [30, 84], [70, 84], [52, 12], [50, 50]],
+    },
+    // Órion, a constelação de verdade: as posições vêm das coordenadas das estrelas no céu
+    // (Betelgeuse em cima à esquerda, Rigel embaixo à direita), o brilho vem da magnitude
+    orion: (() => {
+      const E = {
+        betelgeuse: [31.9, 43.8], bellatrix: [53.9, 46.9], meissa: [46.6, 36.4], mintaka: [48.9, 66.5], alnilam: [45.8, 69.1],
+        alnitak: [42.4, 71.3], saiph: [37.4, 94], rigel: [61.6, 89.7], m42: [46.4, 81.4], iota: [46.4, 83.6],
+        mu: [26.8, 37.2], nu: [23.5, 22.2], xi: [20.4, 23.8], chi1: [33.3, 6], chi2: [26.7, 6.4],
+        pi1: [75.7, 35.8], pi2: [78.9, 39.4], pi3: [79.6, 45.1], pi4: [78.7, 49.1], pi5: [76.6, 58.4], pi6: [73.5, 60.6], o2: [74.2, 25.9],
+      };
+      const L = (...k) => k.map((n) => E[n]);
+      const mag = { betelgeuse: 0.5, rigel: 0.13, bellatrix: 1.64, alnilam: 1.69, alnitak: 1.77, saiph: 2.09, mintaka: 2.23, iota: 2.77, pi3: 3.19, meissa: 3.39, pi4: 3.69, pi5: 3.72, m42: 4, o2: 4.07, mu: 4.12, pi2: 4.36, chi1: 4.39, nu: 4.42, pi6: 4.47, xi: 4.48, chi2: 4.63, pi1: 4.65 };
+      const cores = { betelgeuse: '#ffc08f', rigel: '#d4e2ff', bellatrix: '#e0e8ff' };
+      return {
+        contorno: [
+          L('bellatrix', 'meissa', 'betelgeuse', 'bellatrix'),
+          L('betelgeuse', 'alnitak', 'alnilam', 'mintaka', 'bellatrix'),
+          L('alnitak', 'saiph'), L('mintaka', 'rigel'),
+          L('betelgeuse', 'mu', 'nu', 'chi1'), L('nu', 'xi', 'chi2'),
+          L('bellatrix', 'pi3'), L('o2', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6'),
+        ],
+        principais: L('betelgeuse', 'rigel', 'bellatrix', 'mintaka', 'alnilam', 'alnitak', 'saiph'),
+        mag: Object.entries(mag).map(([n, m]) => [...E[n], m, cores[n]]),
+        poeira: false,
+        nebulosa: [46.4, 81.8, 5.5], // a nebulosa de Órion (M42), na espada
+        nomes: [['Betelgeuse', 28.5, 45, 'right'], ['Rigel', 65, 91, 'left'], ['M42', 50.5, 82.6, 'left']],
+      };
+    })(),
+    // duas colcheias ligadas e uma semínima
+    notas: {
+      contorno: [
+        elipse(26, 72, 6, 4.2, -20), [[31.5, 70], [31.5, 32]],
+        elipse(50, 66, 6, 4.2, -20), [[55.5, 64], [55.5, 26]],
+        [[31.5, 32], [55.5, 26]], [[31.5, 38], [55.5, 32]],
+        elipse(74, 76, 6, 4.2, -20), [[79.5, 74], [79.5, 38]],
+      ],
+      principais: [[26, 72], [50, 66], [74, 76], [31.5, 32], [55.5, 26], [79.5, 38]],
+      cheias: [[26, 72, 5, 3.4], [50, 66, 5, 3.4], [74, 76, 5, 3.4]], // as cabeças das notas são preenchidas
+    },
+  };
+})();
+
+// números pseudoaleatórios com semente (o mesmo céu em toda visita)
+function semente(texto) {
+  let a = 0;
+  for (const c of texto) a = (a * 31 + c.charCodeAt(0)) | 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// Uma formação = posição, brilho e tamanho de cada uma das N estrelas para uma constelação: os
+// vértices do contorno, a poeira entre eles e o resto espalhado pela luz. As estrelas ficam em
+// ordem de ângulo em volta do centro, para que cada uma vá para um lugar perto na próxima
+// constelação (assim a figura se transforma, em vez de explodir).
+const EX_N = 160;
+function formacao(chave) {
+  const c = CONSTELACOES[chave] || CONSTELACOES.codigo;
+  const r = semente(chave + '*');
+  const estrelas = [], linhas = [];
+  const vertice = (x, y) => {
+    let k = estrelas.findIndex((e) => Math.hypot(e.x - x, e.y - y) < 0.6);
+    if (k < 0) { k = estrelas.length; estrelas.push({ x, y, b: 0.5 + r() * 0.15, s: 1.15 + r() * 0.3 }); }
+    return k;
+  };
+  let total = 0;
+  const segs = [];
+  c.contorno.forEach((linha) => {
+    let ant = vertice(...linha[0]);
+    for (let k = 1; k < linha.length; k++) {
+      const atual = vertice(...linha[k]);
+      if (atual !== ant) {
+        linhas.push([ant, atual]);
+        const [a, b] = [estrelas[ant], estrelas[atual]], d = Math.hypot(b.x - a.x, b.y - a.y);
+        segs.push([a, b, d]);
+        total += d;
+      }
+      ant = atual;
+    }
+  });
+  // as principais: o vértice mais perto fica brilhante (ou entra uma estrela nova)
+  c.principais.forEach(([x, y], i) => {
+    let k = estrelas.findIndex((e) => Math.hypot(e.x - x, e.y - y) < 2.5);
+    if (k < 0) { k = estrelas.length; estrelas.push({ x, y }); }
+    Object.assign(estrelas[k], { b: 0.85 + r() * 0.15, s: 2 + r() * 1.2 - (i % 3) * 0.2, forte: true });
+  });
+  // constelação de verdade: brilho e tamanho pela magnitude (quanto menor, mais brilhante)
+  (c.mag || []).forEach(([x, y, m, cor]) => {
+    let k = estrelas.findIndex((e) => Math.hypot(e.x - x, e.y - y) < 0.6);
+    if (k < 0) { k = estrelas.length; estrelas.push({ x, y }); }
+    Object.assign(estrelas[k], { b: Math.min(1, 1.02 - m * 0.13), s: Math.max(0.8, 3.4 - m * 0.58), forte: m < 2.5 });
+    if (cor) estrelas[k].cor = cor;
+  });
+  [...estrelas].filter((e) => e.forte).sort((a, b) => b.s - a.s).slice(0, 2).forEach((e) => { e.cruz = true; });
+  // poeira: pontos espalhados por igual ao longo do contorno (e dentro das partes cheias)
+  const cheias = c.cheias || [];
+  const nPoeira = c.poeira === false ? 0 : Math.max(0, Math.min(Math.round(total * 0.27), EX_N - estrelas.length - 24 - cheias.length * 6));
+  for (let k = 0; k < nPoeira; k++) {
+    let d = ((k + r()) / nPoeira) * total;
+    let g = segs[0];
+    for (const sg of segs) { if (d <= sg[2]) { g = sg; break; } d -= sg[2]; }
+    const u = g[2] ? d / g[2] : 0;
+    estrelas.push({ x: g[0].x + (g[1].x - g[0].x) * u + (r() - 0.5) * 1.2, y: g[0].y + (g[1].y - g[0].y) * u + (r() - 0.5) * 1.2, b: 0.24 + r() * 0.2, s: 0.65 + r() * 0.45 });
+  }
+  cheias.forEach(([cx, cy, rx, ry]) => {
+    for (let k = 0; k < 6; k++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r());
+      estrelas.push({ x: cx + Math.cos(a) * rx * d, y: cy + Math.sin(a) * ry * d, b: 0.45 + r() * 0.2, s: 0.9 + r() * 0.4 });
+    }
+  });
+  // o resto: estrelas fracas espalhadas pela mancha de luz
+  while (estrelas.length < EX_N) {
+    const a = r() * Math.PI * 2, d = 0.25 + Math.sqrt(r()) * 0.75;
+    estrelas.push({ x: 50 + Math.cos(a) * d * 70, y: 50 + Math.sin(a) * d * 56, b: 0.07 + r() * 0.18, s: 0.45 + r() * 0.45 });
+  }
+  // ordem de ângulo (e as linhas acompanham a nova ordem)
+  const ordem = estrelas.map((e, k) => k).sort((a, b) => Math.atan2(estrelas[a].y - 50, estrelas[a].x - 50) - Math.atan2(estrelas[b].y - 50, estrelas[b].x - 50));
+  const novo = [];
+  ordem.forEach((k, pos) => { novo[k] = pos; });
+  return { estrelas: ordem.map((k) => estrelas[k]), linhas: linhas.map(([a, b]) => [novo[a], novo[b]]), principais: c.principais.length, nebulosa: c.nebulosa, nomes: c.nomes };
+}
+
+function iniciarExtras() {
+  const rolagem = $('#ex-rolagem');
+  const lista = window.EXTRAS || [];
+  if (!rolagem || !lista.length) return;
+  const palco = rolagem.querySelector('.ex-palco');
+  const canvas = $('#ex-ceu');
+  const ctx = canvas.getContext('2d');
+  const luz = document.createElement('canvas'); // a luz é desenhada em poucos pixels e ampliada: fica borrada
+  const lctx = luz.getContext('2d');
+  const tele = $('#ex-telescopio');
+  const tubo = $('#ex-tubo');
+  const el = { k: $('#ex-k'), nome: $('#ex-nome'), area: $('#ex-area'), t1: $('#ex-texto1'), t2: $('#ex-texto2'), foto: $('#ex-foto'), legenda: $('#ex-legenda'), atual: $('#ex-atual'), barra: $('#ex-progresso') };
+  $('#ex-total').textContent = pad(lista.length);
+  const formacoes = lista.map((x) => formacao(x.constelacao));
+  const parado = () => MODO.atual === 'leve' || SEM_ANIMACAO;
+
+  // cada estrela tem um jeito próprio de voar e cintilar
+  const rr = semente('voo');
+  const voo = Array.from({ length: EX_N }, () => ({ amp: (rr() < 0.5 ? -1 : 1) * (3 + rr() * 9), fase: rr() * 6.28, om: 0.8 + rr() * 2.2, dx: rr() - 0.5, dy: rr() - 0.5 }));
+  const poeira = Array.from({ length: 34 }, () => ({ u: rr(), v: rr() * 2 - 1, vel: 0.03 + rr() * 0.05, f: rr() * 6.28 }));
+
+  // brilho de uma estrela (desenhado uma vez)
+  const brilho = document.createElement('canvas');
+  brilho.width = brilho.height = 64;
+  const bctx = brilho.getContext('2d');
+  const bg = bctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  bg.addColorStop(0, 'rgba(255,248,226,1)');
+  bg.addColorStop(0.18, 'rgba(250,228,180,.55)');
+  bg.addColorStop(0.5, 'rgba(214,190,255,.12)');
+  bg.addColorStop(1, 'rgba(214,190,255,0)');
+  bctx.fillStyle = bg;
+  bctx.fillRect(0, 0, 64, 64);
+
+  let W = 0, H = 0, dpr = 1, C = { x: 0, y: 0 }, S = 100, E = { x: 0, y: 0 }, ang = -30;
+  const PASSO = 0.85; // telas de rolagem para cada constelação
+  function medir() {
+    W = palco.clientWidth; H = palco.clientHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    luz.width = Math.max(1, Math.round(W * 0.22)); luz.height = Math.max(1, Math.round(H * 0.22));
+    const celular = W <= 860;
+    C = celular ? { x: W / 2, y: H * 0.47 } : { x: W / 2, y: H * 0.5 };
+    S = celular ? Math.min(W * 0.8, H * 0.4) : Math.min(H * 0.6, W * 0.34);
+    rolagem.style.height = `${H + (lista.length - 1) * H * PASSO}px`;
+    el.legenda.style.top = `${C.y + S * 0.6}px`;
+    el.legenda.hidden = celular;
+    // o telescópio mira o meio da projeção
+    const t = tele.getBoundingClientRect(), caixa = palco.getBoundingClientRect(), esc = t.width / 200;
+    const P = { x: t.left + 100 * esc - caixa.left, y: t.top + 110 * esc - caixa.top };
+    ang = Math.min(-6, Math.max(-82, (Math.atan2(C.y - P.y, C.x - P.x) * 180) / Math.PI));
+    tubo.setAttribute('transform', `rotate(${ang.toFixed(2)} 100 110)`);
+    const a = (ang * Math.PI) / 180;
+    E = { x: P.x + Math.cos(a) * 94 * esc, y: P.y + Math.sin(a) * 94 * esc };
+  }
+
+  // ---- os textos se reorganizam
+  const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÇÃÉ0123456789*+·<>/';
+  let embaralhando = 0;
+  function embaralhar(alvo) {
+    const fim = alvo.toUpperCase();
+    if (parado()) { el.nome.textContent = alvo; return; }
+    const ini = performance.now(), meu = ++embaralhando, dur = 650;
+    const ordem = [...fim].map((_, i) => i / Math.max(1, fim.length - 1));
+    (function passo(agora) {
+      if (meu !== embaralhando) return;
+      const k = (agora - ini) / dur;
+      el.nome.textContent = [...fim].map((ch, i) => (ch === ' ' || k > 0.25 + ordem[i] * 0.75 ? ch : LETRAS[(Math.random() * LETRAS.length) | 0])).join('');
+      if (k < 1) requestAnimationFrame(passo); else el.nome.textContent = alvo;
+    })(ini);
+  }
+  function palavras(no, texto) {
+    no.innerHTML = String(texto || '').split(/\s+/).filter(Boolean).map((p, i) => `<span class="ex-palavra" style="--i:${i}">${esc(p)}</span>`).join(' ');
+  }
+  let mostrado = -1;
+  function mostrar(i, animar) {
+    if (i === mostrado) return;
+    mostrado = i;
+    const x = lista[i], f = formacoes[i];
+    el.k.textContent = `Extracurricular · ${pad(i + 1)}/${pad(lista.length)}`;
+    el.area.textContent = x.area || '';
+    el.atual.textContent = pad(i + 1);
+    el.legenda.innerHTML = `<b>${esc(x.ceu || '')}</b> · ${f.principais} estrelas principais`;
+    const textos = x.texto || [];
+    const troca = () => {
+      palavras(el.t1, textos[0]);
+      palavras(el.t2, textos[1]);
+      el.t1.classList.remove('ex-saindo');
+      el.t2.classList.remove('ex-saindo');
+      el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
+      el.foto.classList.remove('troca');
+      void el.foto.offsetWidth;
+      el.foto.classList.add('troca');
+    };
+    if (animar && !parado()) {
+      el.t1.classList.add('ex-saindo');
+      el.t2.classList.add('ex-saindo');
+      setTimeout(troca, 180);
+      embaralhar(x.nome);
+    } else {
+      troca();
+      el.nome.textContent = x.nome;
+    }
+  }
+
+  // ---- desenho
+  const liso = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let prog = 0, progSuave = 0, tempo = 0;
+  function desenhar(dt) {
+    tempo += dt;
+    const n = lista.length;
+    const seg = Math.min(Math.floor(progSuave), Math.max(0, n - 2));
+    const fr = progSuave - seg;
+    // a troca acontece no meio do caminho entre uma constelação e a outra; antes e depois, ela fica parada
+    let t = n > 1 ? liso(0.3, 0.7, fr) : 0;
+    if (parado()) t = fr < 0.5 ? 0 : 1;
+    const A = formacoes[seg], B = formacoes[Math.min(seg + 1, n - 1)];
+    const foco = Math.sin(Math.PI * t); // no meio da troca a projeção "perde o foco"
+    const tremor = parado() ? 1 : 0.94 + 0.06 * Math.sin(tempo * 7.1) * Math.sin(tempo * 2.3 + 1);
+
+    // a luz: feixe do telescópio e a mancha projetada (em poucos pixels, ampliada: borrada)
+    const e = luz.width / W;
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, luz.width, luz.height);
+    lctx.setTransform(e, 0, 0, e, 0, 0);
+    const rx = S * 0.7, ry = S * 0.6;
+    const d = { x: C.x - E.x, y: C.y - E.y }, dl = Math.hypot(d.x, d.y) || 1;
+    const u = { x: d.x / dl, y: d.y / dl }, nn = { x: -u.y, y: u.x };
+    const mancha = (x, y, sx, sy, a) => {
+      lctx.save();
+      lctx.translate(x, y);
+      lctx.scale(sx, sy);
+      const g = lctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, `rgba(232,222,255,${a})`);
+      g.addColorStop(0.45, `rgba(205,190,255,${a * 0.6})`);
+      g.addColorStop(0.8, `rgba(170,150,240,${a * 0.2})`);
+      g.addColorStop(1, 'rgba(170,150,240,0)');
+      lctx.fillStyle = g;
+      lctx.beginPath();
+      lctx.arc(0, 0, 1, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.restore();
+    };
+    // o feixe: uma fila de manchas redondas, cada vez maiores e mais fracas, da lente até a tela.
+    // Elas se sobrepõem, então o feixe não tem borda: é um borrão que se abre
+    const R0 = Math.max(3, S * 0.012), R1 = ry * 0.8;
+    for (let v = 0; v < 0.92;) {
+      const raio = R0 + (R1 - R0) * v;
+      mancha(E.x + d.x * v, E.y + d.y * v, raio, raio, 0.012 + 0.05 * Math.pow(1 - v, 2.2));
+      v += Math.max(0.004, (raio * 0.45) / dl);
+    }
+    mancha(C.x, C.y, rx, ry, 0.12 + foco * 0.04);
+    // a mancha não é um círculo perfeito: manchas menores, andando devagar, deixam a borda irregular
+    for (let k = 0; k < 5; k++) {
+      const a = tempo * (0.13 + k * 0.03) + k * 1.27;
+      mancha(C.x + Math.cos(a) * rx * 0.34, C.y + Math.sin(a * 1.3) * ry * 0.3, rx * (0.42 + 0.07 * k), ry * (0.4 + 0.06 * k), 0.04);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = tremor;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(luz, 0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // poeira flutuando no feixe
+    if (!parado()) {
+      ctx.fillStyle = '#fff4dc';
+      for (const p of poeira) {
+        p.u = (p.u + p.vel * dt) % 1;
+        const larg = 4 + (ry * 0.9 - 4) * p.u;
+        const x = E.x + d.x * p.u + nn.x * p.v * larg, y = E.y + d.y * p.u + nn.y * p.v * larg;
+        ctx.globalAlpha = 0.28 * Math.sin(p.u * Math.PI) * (0.6 + 0.4 * Math.sin(tempo * 3 + p.f));
+        ctx.fillRect(x, y, 1.2, 1.2);
+      }
+    }
+
+    // as estrelas: de uma formação para a outra, cada uma num arco próprio
+    const esc2 = S / 100;
+    const pos = new Array(EX_N);
+    for (let j = 0; j < EX_N; j++) {
+      const a = A.estrelas[j], b = B.estrelas[j], v = voo[j];
+      const ex = a.x + (b.x - a.x) * t, ey = a.y + (b.y - a.y) * t;
+      const mx = b.x - a.x, my = b.y - a.y, ml = Math.hypot(mx, my);
+      const px = ml > 0.5 ? -my / ml : v.dx, py = ml > 0.5 ? mx / ml : v.dy;
+      const arco = Math.sin(Math.PI * t) * v.amp;
+      const deriva = parado() ? 0 : 0.35;
+      pos[j] = {
+        x: C.x + (ex - 50 + px * arco + Math.sin(tempo * v.om * 0.4 + v.fase) * deriva) * esc2,
+        y: C.y + (ey - 50 + py * arco + Math.cos(tempo * v.om * 0.37 + v.fase) * deriva) * esc2,
+        b: a.b + (b.b - a.b) * t,
+        s: a.s + (b.s - a.s) * t,
+        cruz: (t < 0.5 ? a : b).cruz,
+        cor: (t < 0.5 ? a : b).cor,
+      };
+    }
+    // linhas (somem no começo da troca e voltam no fim)
+    const linhas = (F, alfa) => {
+      if (alfa <= 0.01) return;
+      ctx.strokeStyle = 'rgba(243,217,164,1)';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const [i1, i2] of F.linhas) { ctx.moveTo(pos[i1].x, pos[i1].y); ctx.lineTo(pos[i2].x, pos[i2].y); }
+      // um traço largo e fraco por baixo (o borrado da projeção) e um fino por cima
+      ctx.globalAlpha = alfa * 0.07 * tremor;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.globalAlpha = alfa * 0.32 * tremor;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    };
+    // detalhes de algumas constelações: uma nebulosa e os nomes das estrelas
+    const detalhes = (F, alfa) => {
+      if (alfa <= 0.01) return;
+      if (F.nebulosa) {
+        const [nx, ny, nr] = F.nebulosa, x = C.x + (nx - 50) * esc2, y = C.y + (ny - 50) * esc2, r = nr * esc2;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, 'rgba(255,176,206,.42)');
+        g.addColorStop(0.45, 'rgba(196,140,255,.16)');
+        g.addColorStop(1, 'rgba(150,120,255,0)');
+        ctx.globalAlpha = alfa * tremor;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (F.nomes) {
+        ctx.font = `500 ${W <= 860 ? 9 : 10}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgb(226,201,171)';
+        ctx.globalAlpha = alfa * 0.65;
+        for (const [txt, x, y, lado] of F.nomes) {
+          ctx.textAlign = lado;
+          ctx.fillText(txt.toUpperCase(), C.x + (x - 50) * esc2, C.y + (y - 50) * esc2);
+        }
+      }
+    };
+    linhas(A, 1 - liso(0, 0.15, t));
+    if (B !== A) linhas(B, liso(0.88, 1, t));
+    detalhes(A, 1 - liso(0, 0.15, t));
+    if (B !== A) detalhes(B, liso(0.88, 1, t));
+    // estrelas: brilho borrado + núcleo
+    for (let j = 0; j < EX_N; j++) {
+      const p = pos[j], v = voo[j];
+      const pisca = parado() ? 1 : 0.82 + 0.18 * Math.sin(tempo * v.om + v.fase);
+      const br = p.b * pisca * tremor;
+      const g = p.s * (5 + foco * 3.5) * esc2 * 0.42;
+      ctx.globalAlpha = Math.min(1, br * (0.55 + foco * 0.25));
+      ctx.drawImage(brilho, p.x - g, p.y - g, g * 2, g * 2);
+      if (p.cruz && foco < 0.6) {
+        const l = p.s * 7 * esc2 * 0.42 * (1 - foco);
+        ctx.globalAlpha = br * 0.5 * (1 - foco);
+        ctx.strokeStyle = 'rgba(255,244,220,1)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(p.x - l, p.y); ctx.lineTo(p.x + l, p.y);
+        ctx.moveTo(p.x, p.y - l); ctx.lineTo(p.x, p.y + l);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = Math.min(1, br * (1 - foco * 0.35));
+      ctx.fillStyle = p.cor || '#fff7e3';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.5, p.s * esc2 * 0.28), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // ---- rolagem
+  let rodando = false, visivel = false, antes = performance.now();
+  function quadro(agora) {
+    if (!visivel || rolagem.offsetParent === null) { rodando = false; return; }
+    requestAnimationFrame(quadro);
+    const dt = Math.min(0.05, (agora - antes) / 1000);
+    antes = agora;
+    const r = rolagem.getBoundingClientRect();
+    const total = Math.max(1, rolagem.offsetHeight - H);
+    prog = Math.min(1, Math.max(0, -r.top / total)) * (lista.length - 1);
+    progSuave += (prog - progSuave) * (parado() ? 1 : 1 - Math.pow(0.0008, dt));
+    if (Math.abs(prog - progSuave) < 0.0005) progSuave = prog;
+    mostrar(Math.round(progSuave), true);
+    el.barra.style.width = `${((progSuave / Math.max(1, lista.length - 1)) * 100).toFixed(1)}%`;
+    desenhar(dt);
+  }
+  function ligar() { if (!rodando && visivel) { rodando = true; antes = performance.now(); requestAnimationFrame(quadro); } }
+  medir();
+  mostrar(0, false);
+  addEventListener('resize', () => { medir(); desenhar(0); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { visivel = es[es.length - 1].isIntersecting; ligar(); }, { rootMargin: '200px 0px' }).observe(rolagem);
+  } else { visivel = true; ligar(); }
+  addEventListener('hashchange', () => requestAnimationFrame(() => { medir(); ligar(); }));
+  // para testes: mostra uma posição exata (0 = primeira constelação, 1 = segunda...)
+  window.__extras = { ir: (v) => { prog = progSuave = v; mostrar(Math.round(v), false); desenhar(0); } };
+}
+
 // ---------------------------------------------------------------- olhos
 
 // Os olhos (olhos/olhos.js, ~510 KB com o three.js) só são baixados depois que o site aparece,
@@ -1309,6 +1809,7 @@ desenharEstrelas();
 criarPiscantes();
 renderHome();
 renderCertificados();
+iniciarExtras();
 decorarPlanta();
 route();
 addEventListener('hashchange', route);

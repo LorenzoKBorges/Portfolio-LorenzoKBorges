@@ -670,6 +670,78 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
 .feature-where { margin-top: 8px; font: 500 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
 
 /* Sobre */
+/* ------------------------------------------------- extracurriculares (constelações projetadas) */
+/* A parte de baixo fica presa na tela (sticky). O telescópio do canto projeta uma mancha de luz suave
+   no meio da tela preta, com a constelação; rolando a página, as estrelas se desmancham e formam a
+   próxima constelação, e os textos se reorganizam. */
+#extras .section-title { font-size: clamp(34px, 6.4vw, 100px); hyphens: manual; }
+.ex-rolagem { position: relative; margin-top: clamp(24px, 4vw, 48px); }
+.ex-palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.ex-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.ex-esq, .ex-dir {
+  position: absolute; top: 50%; z-index: 2; display: grid; gap: 18px; width: min(330px, 24vw);
+  transform: translateY(-50%);
+}
+.ex-esq { left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); justify-items: start; }
+.ex-dir { right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); justify-items: end; text-align: right; }
+.ex-caixa { display: grid; gap: 8px; padding: 16px 20px; border: 2px solid var(--red); background: rgba(0, 0, 0, .55); box-shadow: 6px 6px 0 var(--wine); }
+.ex-k { font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--sand); }
+.ex-nome { margin: 0; min-height: 1em; font: 800 clamp(24px, 2.6vw, 38px)/1 var(--display); letter-spacing: -.035em; text-transform: uppercase; }
+.ex-area { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red-ink); }
+.ex-area:empty { display: none; }
+.ex-texto { margin: 0; max-width: 34ch; min-height: 3.2em; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.ex-foto {
+  position: relative; display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 4 / 3; overflow: hidden;
+  border: 2px dashed rgba(229, 229, 229, .25); background: rgba(0, 0, 0, .35);
+  font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
+}
+.ex-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex-legenda {
+  position: absolute; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); white-space: nowrap;
+  font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
+}
+.ex-legenda b { color: var(--sand); font-weight: 500; }
+
+/* os textos "se organizam": as palavras entram uma a uma, saindo do borrão */
+.ex-palavra { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(5px); animation: ex-palavra .6s var(--ease) forwards; animation-delay: calc(var(--i) * 22ms); }
+@keyframes ex-palavra { to { opacity: 1; transform: none; filter: none; } }
+.ex-saindo { transition: opacity .18s ease, filter .18s ease; opacity: 0; filter: blur(4px); }
+.ex-foto.troca { animation: ex-foto .7s var(--ease); }
+@keyframes ex-foto { from { opacity: 0; transform: scale(.94); filter: blur(6px); } }
+html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) { .ex-palavra { animation: none; opacity: 1; transform: none; filter: none; } .ex-foto.troca { animation: none; } }
+
+/* o telescópio no canto */
+.ex-telescopio { position: absolute; left: clamp(8px, 3vw, 48px); bottom: clamp(8px, 2vh, 24px); width: clamp(110px, 12vw, 180px); z-index: 3; pointer-events: none; }
+.ex-telescopio svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ex-telescopio path, .ex-telescopio rect, .ex-telescopio circle { fill: #11131a; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.ex-tripe path { fill: none; }
+.ex-tubo-faixa { stroke: var(--red-ink) !important; }
+
+/* guia: contagem e barra de progresso */
+.ex-guia {
+  position: absolute; left: 50%; bottom: clamp(18px, 4vh, 40px); z-index: 3; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; white-space: nowrap;
+  font: 500 12px/1 var(--mono); letter-spacing: .12em; color: var(--muted);
+}
+.ex-contagem b { color: var(--paper); font-weight: 500; }
+.ex-barra { position: relative; width: clamp(80px, 12vw, 180px); height: 2px; background: rgba(229, 229, 229, .18); }
+.ex-barra i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--sand); }
+.ex-dica { font-size: 10px; text-transform: uppercase; color: var(--dim); }
+
+@media (max-width: 860px) {
+  .ex-esq, .ex-dir { width: auto; left: var(--gutter); right: var(--gutter); transform: none; }
+  .ex-esq { top: 76px; }
+  .ex-esq .ex-texto { display: none; } /* no celular, um texto só (o de baixo) */
+  .ex-caixa { padding: 12px 14px; box-shadow: 4px 4px 0 var(--wine); }
+  .ex-dir { top: auto; bottom: 64px; grid-template-columns: minmax(0, 1fr) 110px; align-items: end; gap: 14px; justify-items: start; text-align: left; }
+  .ex-texto { font-size: 14px; min-height: 0; }
+  .ex-foto { width: 110px; padding: 6px; text-align: center; font-size: 10px; }
+  .ex-telescopio { width: 66px; left: 10px; bottom: 196px; } /* acima do texto de baixo */
+  .ex-dica { display: none; }
+}
+
 /* ------------------------------------------------- "Ver mais sobre mim" (Sobre mim em 3D) */
 /* Clicar quebra a página: os pedaços caem, são puxados em espiral para o centro e dali surge o
    buraco negro em 3D (buraconegro.html, numa camada por cima do site). */

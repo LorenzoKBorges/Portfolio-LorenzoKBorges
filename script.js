@@ -1047,6 +1047,33 @@ const CONSTELACOES = (() => {
       ],
       principais: [[16, 30], [84, 30], [24, 91], [76, 91], [30, 84], [70, 84], [52, 12], [50, 50]],
     },
+    // Órion, a constelação de verdade: as posições vêm das coordenadas das estrelas no céu
+    // (Betelgeuse em cima à esquerda, Rigel embaixo à direita), o brilho vem da magnitude
+    orion: (() => {
+      const E = {
+        betelgeuse: [31.9, 43.8], bellatrix: [53.9, 46.9], meissa: [46.6, 36.4], mintaka: [48.9, 66.5], alnilam: [45.8, 69.1],
+        alnitak: [42.4, 71.3], saiph: [37.4, 94], rigel: [61.6, 89.7], m42: [46.4, 81.4], iota: [46.4, 83.6],
+        mu: [26.8, 37.2], nu: [23.5, 22.2], xi: [20.4, 23.8], chi1: [33.3, 6], chi2: [26.7, 6.4],
+        pi1: [75.7, 35.8], pi2: [78.9, 39.4], pi3: [79.6, 45.1], pi4: [78.7, 49.1], pi5: [76.6, 58.4], pi6: [73.5, 60.6], o2: [74.2, 25.9],
+      };
+      const L = (...k) => k.map((n) => E[n]);
+      const mag = { betelgeuse: 0.5, rigel: 0.13, bellatrix: 1.64, alnilam: 1.69, alnitak: 1.77, saiph: 2.09, mintaka: 2.23, iota: 2.77, pi3: 3.19, meissa: 3.39, pi4: 3.69, pi5: 3.72, m42: 4, o2: 4.07, mu: 4.12, pi2: 4.36, chi1: 4.39, nu: 4.42, pi6: 4.47, xi: 4.48, chi2: 4.63, pi1: 4.65 };
+      const cores = { betelgeuse: '#ffc08f', rigel: '#d4e2ff', bellatrix: '#e0e8ff' };
+      return {
+        contorno: [
+          L('bellatrix', 'meissa', 'betelgeuse', 'bellatrix'),
+          L('betelgeuse', 'alnitak', 'alnilam', 'mintaka', 'bellatrix'),
+          L('alnitak', 'saiph'), L('mintaka', 'rigel'),
+          L('betelgeuse', 'mu', 'nu', 'chi1'), L('nu', 'xi', 'chi2'),
+          L('bellatrix', 'pi3'), L('o2', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6'),
+        ],
+        principais: L('betelgeuse', 'rigel', 'bellatrix', 'mintaka', 'alnilam', 'alnitak', 'saiph'),
+        mag: Object.entries(mag).map(([n, m]) => [...E[n], m, cores[n]]),
+        poeira: false,
+        nebulosa: [46.4, 81.8, 5.5], // a nebulosa de Órion (M42), na espada
+        nomes: [['Betelgeuse', 28.5, 45, 'right'], ['Rigel', 65, 91, 'left'], ['M42', 50.5, 82.6, 'left']],
+      };
+    })(),
     // duas colcheias ligadas e uma semínima
     notas: {
       contorno: [
@@ -1103,10 +1130,17 @@ function formacao(chave) {
     if (k < 0) { k = estrelas.length; estrelas.push({ x, y }); }
     Object.assign(estrelas[k], { b: 0.85 + r() * 0.15, s: 2 + r() * 1.2 - (i % 3) * 0.2, forte: true });
   });
+  // constelação de verdade: brilho e tamanho pela magnitude (quanto menor, mais brilhante)
+  (c.mag || []).forEach(([x, y, m, cor]) => {
+    let k = estrelas.findIndex((e) => Math.hypot(e.x - x, e.y - y) < 0.6);
+    if (k < 0) { k = estrelas.length; estrelas.push({ x, y }); }
+    Object.assign(estrelas[k], { b: Math.min(1, 1.02 - m * 0.13), s: Math.max(0.8, 3.4 - m * 0.58), forte: m < 2.5 });
+    if (cor) estrelas[k].cor = cor;
+  });
   [...estrelas].filter((e) => e.forte).sort((a, b) => b.s - a.s).slice(0, 2).forEach((e) => { e.cruz = true; });
   // poeira: pontos espalhados por igual ao longo do contorno (e dentro das partes cheias)
   const cheias = c.cheias || [];
-  const nPoeira = Math.max(0, Math.min(Math.round(total * 0.27), EX_N - estrelas.length - 24 - cheias.length * 6));
+  const nPoeira = c.poeira === false ? 0 : Math.max(0, Math.min(Math.round(total * 0.27), EX_N - estrelas.length - 24 - cheias.length * 6));
   for (let k = 0; k < nPoeira; k++) {
     let d = ((k + r()) / nPoeira) * total;
     let g = segs[0];
@@ -1129,7 +1163,7 @@ function formacao(chave) {
   const ordem = estrelas.map((e, k) => k).sort((a, b) => Math.atan2(estrelas[a].y - 50, estrelas[a].x - 50) - Math.atan2(estrelas[b].y - 50, estrelas[b].x - 50));
   const novo = [];
   ordem.forEach((k, pos) => { novo[k] = pos; });
-  return { estrelas: ordem.map((k) => estrelas[k]), linhas: linhas.map(([a, b]) => [novo[a], novo[b]]), principais: c.principais.length };
+  return { estrelas: ordem.map((k) => estrelas[k]), linhas: linhas.map(([a, b]) => [novo[a], novo[b]]), principais: c.principais.length, nebulosa: c.nebulosa, nomes: c.nomes };
 }
 
 function iniciarExtras() {
@@ -1324,6 +1358,7 @@ function iniciarExtras() {
         b: a.b + (b.b - a.b) * t,
         s: a.s + (b.s - a.s) * t,
         cruz: (t < 0.5 ? a : b).cruz,
+        cor: (t < 0.5 ? a : b).cor,
       };
     }
     // linhas (somem no começo da troca e voltam no fim)
@@ -1341,8 +1376,36 @@ function iniciarExtras() {
       ctx.lineWidth = 0.8;
       ctx.stroke();
     };
+    // detalhes de algumas constelações: uma nebulosa e os nomes das estrelas
+    const detalhes = (F, alfa) => {
+      if (alfa <= 0.01) return;
+      if (F.nebulosa) {
+        const [nx, ny, nr] = F.nebulosa, x = C.x + (nx - 50) * esc2, y = C.y + (ny - 50) * esc2, r = nr * esc2;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, 'rgba(255,176,206,.42)');
+        g.addColorStop(0.45, 'rgba(196,140,255,.16)');
+        g.addColorStop(1, 'rgba(150,120,255,0)');
+        ctx.globalAlpha = alfa * tremor;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (F.nomes) {
+        ctx.font = `500 ${W <= 860 ? 9 : 10}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgb(226,201,171)';
+        ctx.globalAlpha = alfa * 0.65;
+        for (const [txt, x, y, lado] of F.nomes) {
+          ctx.textAlign = lado;
+          ctx.fillText(txt.toUpperCase(), C.x + (x - 50) * esc2, C.y + (y - 50) * esc2);
+        }
+      }
+    };
     linhas(A, 1 - liso(0, 0.15, t));
     if (B !== A) linhas(B, liso(0.88, 1, t));
+    detalhes(A, 1 - liso(0, 0.15, t));
+    if (B !== A) detalhes(B, liso(0.88, 1, t));
     // estrelas: brilho borrado + núcleo
     for (let j = 0; j < EX_N; j++) {
       const p = pos[j], v = voo[j];
@@ -1362,7 +1425,7 @@ function iniciarExtras() {
         ctx.stroke();
       }
       ctx.globalAlpha = Math.min(1, br * (1 - foco * 0.35));
-      ctx.fillStyle = '#fff7e3';
+      ctx.fillStyle = p.cor || '#fff7e3';
       ctx.beginPath();
       ctx.arc(p.x, p.y, Math.max(0.5, p.s * esc2 * 0.28), 0, Math.PI * 2);
       ctx.fill();

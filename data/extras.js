@@ -3,12 +3,21 @@
  * Os textos e as fotos ainda são provisórios.
  *   id           — identificador
  *   nome         — nome da atividade
- *   constelacao  — o desenho das estrelas (livro, engrenagem, rei, cerebro, codigo, pulpito, notas)
+ *   constelacao  — o desenho das estrelas (cerebro, livro, engrenagem, pulpito, orion, codigo, rei, notas)
  *   ceu          — nome da constelação, escrito embaixo da projeção
  *   texto        — os parágrafos (dois: um de cada lado da projeção; no celular aparece só o segundo)
  *   foto         — caminho da foto (null: aparece o espaço reservado)
  */
 window.EXTRAS = [
+  {
+    id: 'iniciacao',
+    nome: 'Iniciação científica',
+    area: 'Humanas',
+    constelacao: 'cerebro',
+    ceu: 'Constelação do Cérebro',
+    texto: ['Texto sobre a iniciação científica em humanas: a pesquisa e o tema.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    foto: null,
+  },
   {
     id: 'redacao',
     nome: 'Redação',
@@ -26,20 +35,19 @@ window.EXTRAS = [
     foto: null,
   },
   {
-    id: 'xadrez',
-    nome: 'Xadrez',
-    constelacao: 'rei',
-    ceu: 'Constelação do Rei',
-    texto: ['Texto sobre o xadrez: torneios e o que ele ensina.', 'Um destaque, uma conquista ou o que aprendeu com ele.'],
+    id: 'oratoria',
+    nome: 'Oratória',
+    constelacao: 'pulpito',
+    ceu: 'Constelação do Púlpito',
+    texto: ['Texto sobre a oratória: apresentações, debates e discursos.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
     foto: null,
   },
   {
-    id: 'iniciacao',
-    nome: 'Iniciação científica',
-    area: 'Humanas',
-    constelacao: 'cerebro',
-    ceu: 'Constelação do Cérebro',
-    texto: ['Texto sobre a iniciação científica em humanas: a pesquisa e o tema.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    id: 'astronomia',
+    nome: 'Astronomia',
+    constelacao: 'orion',
+    ceu: 'Constelação de Órion',
+    texto: ['Texto sobre a astronomia: o que estuda, observa ou já participou.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
     foto: null,
   },
   {
@@ -51,11 +59,11 @@ window.EXTRAS = [
     foto: null,
   },
   {
-    id: 'oratoria',
-    nome: 'Oratória',
-    constelacao: 'pulpito',
-    ceu: 'Constelação do Púlpito',
-    texto: ['Texto sobre a oratória: apresentações, debates e discursos.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    id: 'xadrez',
+    nome: 'Xadrez',
+    constelacao: 'rei',
+    ceu: 'Constelação do Rei',
+    texto: ['Texto sobre o xadrez: torneios e o que ele ensina.', 'Um destaque, uma conquista ou o que aprendeu com ele.'],
     foto: null,
   },
   {

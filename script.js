@@ -963,6 +963,200 @@ addEventListener('resize', () => {
 }, { passive: true });
 $('#hero-photo').addEventListener('load', () => { if (BH.ok) BH.refresh(); });
 
+// ---------------------------------------------------------------- extracurriculares (constelações)
+
+// Cada extracurricular é uma constelação vista pelo telescópio. A parte de baixo da seção fica presa
+// na tela e, rolando a página, os painéis andam para o lado; o telescópio do canto mira a lente da vez
+// e as linhas do campo de visão vão dele até ela. Textos e fotos: data/extras.js.
+
+// os desenhos (pontos de 0 a 100 dentro da lente, e as linhas que ligam os pontos)
+const CONSTELACOES = (() => {
+  // engrenagem: 6 dentes retos (2 estrelas no topo e 2 na base de cada dente) e o furo do meio
+  const engrenagem = () => {
+    const p = [], l = [], g = Math.PI / 180, ponto = (ang, r) => [50 + Math.cos(ang * g) * r, 50 + Math.sin(ang * g) * r];
+    for (let i = 0; i < 6; i++) {
+      const a = i * 60 - 90;
+      p.push(ponto(a - 19, 28), ponto(a - 10, 40), ponto(a + 10, 40), ponto(a + 19, 28));
+    }
+    for (let i = 0; i < 24; i++) l.push([i, (i + 1) % 24]);
+    for (let i = 0; i < 6; i++) p.push(ponto(i * 60, 11));
+    for (let i = 0; i < 6; i++) l.push([24 + i, 24 + (i + 1) % 6]);
+    return { p, l };
+  };
+  // cada nota: uma cabeça (4 estrelas em volta) e a haste
+  const cabeca = (cx, cy) => [[cx - 5, cy + 2], [cx - 1, cy - 3], [cx + 5, cy - 2], [cx + 1, cy + 3]];
+  const notas = () => {
+    const p = [...cabeca(24, 72), ...cabeca(48, 66), ...cabeca(74, 76), [29, 30], [53, 24], [79, 36]];
+    const loop = (o) => [[o, o + 1], [o + 1, o + 2], [o + 2, o + 3], [o + 3, o]];
+    const l = [...loop(0), ...loop(4), ...loop(8), [2, 12], [6, 13], [10, 14], [12, 13]];
+    return { p, l };
+  };
+  return {
+    // livro aberto e uma caneta escrevendo
+    livro: {
+      p: [[18, 64], [16, 42], [33, 37], [50, 45], [50, 70], [34, 62], [67, 37], [84, 42], [82, 64], [66, 62], [76, 17], [71, 23], [60, 40], [57, 47]],
+      l: [[1, 2], [2, 3], [3, 6], [6, 7], [7, 8], [8, 9], [9, 4], [4, 5], [5, 0], [0, 1], [3, 4], [10, 11], [11, 12], [12, 13]],
+    },
+    engrenagem: engrenagem(),
+    // o rei do xadrez
+    rei: {
+      p: [[28, 90], [72, 90], [31, 82], [69, 82], [40, 74], [60, 74], [43, 46], [57, 46], [35, 38], [65, 38], [40, 28], [60, 28], [50, 28], [50, 10], [43, 17], [57, 17]],
+      l: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 10], [9, 11], [10, 12], [12, 11], [12, 13], [14, 15]],
+    },
+    // um cérebro de lado, com o tronco e os sulcos
+    cerebro: {
+      p: [[20, 56], [17, 42], [25, 29], [39, 20], [55, 19], [69, 24], [80, 34], [84, 48], [78, 61], [64, 67], [50, 66], [36, 66], [54, 78], [58, 88], [44, 36], [36, 48], [60, 38], [70, 48], [50, 54]],
+      l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 0], [10, 12], [12, 13], [3, 14], [14, 15], [5, 16], [16, 17], [15, 18], [18, 17]],
+    },
+    // </>
+    codigo: {
+      p: [[32, 30], [14, 50], [32, 70], [58, 22], [42, 78], [68, 30], [86, 50], [68, 70]],
+      l: [[0, 1], [1, 2], [3, 4], [5, 6], [6, 7]],
+    },
+    // o púlpito, com o microfone
+    pulpito: {
+      p: [[24, 32], [76, 32], [70, 40], [30, 40], [38, 40], [62, 40], [40, 80], [60, 80], [30, 88], [70, 88], [50, 32], [52, 22], [57, 15]],
+      l: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 6], [5, 7], [6, 8], [8, 9], [9, 7], [6, 7], [10, 11], [11, 12]],
+    },
+    // duas colcheias ligadas e uma semínima
+    notas: notas(),
+  };
+})();
+
+// números pseudoaleatórios com semente (o mesmo céu em toda visita)
+function semente(texto) {
+  let a = 0;
+  for (const c of texto) a = (a * 31 + c.charCodeAt(0)) | 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function svgConstelacao(chave) {
+  const c = CONSTELACOES[chave] || CONSTELACOES.codigo;
+  const r = semente(chave);
+  const fundo = Array.from({ length: 46 }, () =>
+    `<circle class="ex-fundo-estrela" cx="${(r() * 100).toFixed(1)}" cy="${(r() * 100).toFixed(1)}" r="${(0.15 + r() * 0.3).toFixed(2)}" opacity="${(0.15 + r() * 0.45).toFixed(2)}"/>`).join('');
+  const reticula = '<circle class="ex-reticula" cx="50" cy="50" r="46"/>' +
+    '<path class="ex-reticula" d="M50 4V11M50 89V96M4 50H11M89 50H96"/>';
+  const linhas = c.l.map(([a, b], i) =>
+    `<line class="ex-linha" pathLength="1" style="--d:${i}" x1="${c.p[a][0].toFixed(1)}" y1="${c.p[a][1].toFixed(1)}" x2="${c.p[b][0].toFixed(1)}" y2="${c.p[b][1].toFixed(1)}"/>`).join('');
+  const estrelas = c.p.map(([x, y], i) => {
+    const raio = 0.75 + r() * 0.65;
+    return `<circle class="ex-brilho" style="--d:${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(raio * 3.4).toFixed(2)}"/>` +
+      `<circle class="ex-estrela" style="--d:${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${raio.toFixed(2)}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${fundo}${reticula}<g transform="translate(50 50) scale(.86) translate(-50 -50)">${linhas}${estrelas}</g></svg>`;
+}
+
+function painelExtra(x, i, n) {
+  const c = CONSTELACOES[x.constelacao] || CONSTELACOES.codigo;
+  const textos = x.texto || [];
+  const foto = x.foto
+    ? `<div class="ex-foto"><img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy"></div>`
+    : '<div class="ex-foto">Foto em breve</div>';
+  return `
+    <article class="ex-painel" data-i="${i}">
+      <div class="ex-esq">
+        <div class="ex-caixa">
+          <span class="ex-k">Extracurricular · ${pad(i + 1)}/${pad(n)}</span>
+          <h3 class="ex-nome">${esc(x.nome)}</h3>
+          ${x.area ? `<span class="ex-area">${esc(x.area)}</span>` : ''}
+        </div>
+        ${textos[0] ? `<p class="ex-texto">${esc(textos[0])}</p>` : ''}
+      </div>
+      <figure class="ex-lente">
+        <div class="ex-vidro">${svgConstelacao(x.constelacao)}</div>
+        <figcaption><b>${esc(x.ceu || '')}</b> · ${c.p.length} estrelas</figcaption>
+      </figure>
+      <div class="ex-dir">
+        ${textos[1] ? `<p class="ex-texto">${esc(textos[1])}</p>` : ''}
+        ${foto}
+      </div>
+    </article>`;
+}
+
+function iniciarExtras() {
+  const rolagem = $('#ex-rolagem');
+  const trilho = $('#ex-trilho');
+  const lista = window.EXTRAS || [];
+  if (!rolagem || !trilho || !lista.length) return;
+  const palco = rolagem.querySelector('.ex-palco');
+  trilho.innerHTML = lista.map((x, i) => painelExtra(x, i, lista.length)).join('');
+  $('#ex-total').textContent = pad(lista.length);
+  const paineis = [...trilho.children];
+  const vidros = paineis.map((p) => p.querySelector('.ex-vidro'));
+  const tele = $('#ex-telescopio');
+  const tubo = $('#ex-tubo');
+  const cone = $('#ex-cone');
+  const linhasCone = cone.querySelector('.ex-cone-linhas');
+  const luzCone = cone.querySelector('.ex-cone-luz');
+  const atual = $('#ex-atual');
+  const barra = $('#ex-progresso');
+  const FATOR = 0.8; // quantos px de rolagem para baixo por px de andada para o lado
+
+  let distancia = 0;
+  function medir() {
+    distancia = Math.max(0, trilho.scrollWidth - palco.clientWidth);
+    rolagem.style.height = `${palco.clientHeight + distancia * FATOR}px`;
+  }
+  medir();
+  addEventListener('resize', medir);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+
+  let angulo = -32;
+  let indice = -1;
+  let rodando = false;
+  let visivel = false;
+  function quadro() {
+    if (!visivel || rolagem.offsetParent === null) { rodando = false; return; }
+    requestAnimationFrame(quadro);
+    const r = rolagem.getBoundingClientRect();
+    const total = Math.max(1, rolagem.offsetHeight - palco.clientHeight);
+    const p = Math.min(1, Math.max(0, -r.top / total));
+    trilho.style.transform = `translate3d(${(-p * distancia).toFixed(1)}px,0,0)`;
+    // painel da vez (os painéis têm a largura da tela)
+    const i = Math.round(p * (paineis.length - 1));
+    if (i !== indice) {
+      indice = i;
+      atual.textContent = pad(i + 1);
+      paineis[i].classList.add('acesa'); // a constelação se desenha na primeira vez
+    }
+    barra.style.width = `${(p * 100).toFixed(1)}%`;
+
+    // o telescópio mira a lente da vez, e as linhas do campo de visão vão até ela
+    const caixa = palco.getBoundingClientRect();
+    const v = vidros[i].getBoundingClientRect();
+    const C = { x: v.left + v.width / 2 - caixa.left, y: v.top + v.height / 2 - caixa.top };
+    const R = v.width / 2;
+    const t = tele.getBoundingClientRect();
+    const esc = t.width / 200;
+    const P = { x: t.left + 100 * esc - caixa.left, y: t.top + 110 * esc - caixa.top };
+    const alvo = Math.min(-6, Math.max(-80, (Math.atan2(C.y - P.y, C.x - P.x) * 180) / Math.PI));
+    angulo += (alvo - angulo) * 0.12;
+    tubo.setAttribute('transform', `rotate(${angulo.toFixed(2)} 100 110)`);
+    const a = (angulo * Math.PI) / 180;
+    const E = { x: P.x + Math.cos(a) * 94 * esc, y: P.y + Math.sin(a) * 94 * esc };
+    const dx = C.x - E.x, dy = C.y - E.y, d = Math.hypot(dx, dy);
+    // some quando a lente está saindo do meio (entre um painel e outro)
+    const centrada = 1 - Math.min(1, Math.abs(C.x - caixa.width / 2) / (caixa.width * 0.42));
+    if (d > R + 4 && centrada > 0.02) {
+      const base = Math.atan2(dy, dx), al = Math.asin(R / d), L = Math.sqrt(d * d - R * R);
+      const T1 = { x: E.x + Math.cos(base - al) * L, y: E.y + Math.sin(base - al) * L };
+      const T2 = { x: E.x + Math.cos(base + al) * L, y: E.y + Math.sin(base + al) * L };
+      const f = (q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+      linhasCone.setAttribute('d', `M${f(T1)} L${f(E)} L${f(T2)}`);
+      luzCone.setAttribute('d', `M${f(E)} L${f(T1)} L${f(C)} L${f(T2)} Z`);
+      cone.style.opacity = Math.min(1, centrada * 1.6).toFixed(2);
+    } else {
+      cone.style.opacity = '0';
+    }
+  }
+  function ligar() { if (!rodando && visivel) { rodando = true; requestAnimationFrame(quadro); } }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { visivel = es[es.length - 1].isIntersecting; ligar(); }, { rootMargin: '200px 0px' }).observe(rolagem);
+  } else { visivel = true; ligar(); }
+  addEventListener('hashchange', () => requestAnimationFrame(() => { medir(); ligar(); }));
+}
+
 // ---------------------------------------------------------------- olhos
 
 // Os olhos (olhos/olhos.js, ~510 KB com o three.js) só são baixados depois que o site aparece,
@@ -1309,6 +1503,7 @@ desenharEstrelas();
 criarPiscantes();
 renderHome();
 renderCertificados();
+iniciarExtras();
 decorarPlanta();
 route();
 addEventListener('hashchange', route);

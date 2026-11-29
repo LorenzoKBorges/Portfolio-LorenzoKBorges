@@ -1,0 +1,69 @@
+/*
+ * Extracurriculares: cada uma é uma constelação vista pelo telescópio (seção "Extracurriculares").
+ * Os textos e as fotos ainda são provisórios.
+ *   id           — identificador
+ *   nome         — nome da atividade
+ *   constelacao  — o desenho das estrelas (livro, engrenagem, rei, cerebro, codigo, pulpito, notas)
+ *   ceu          — nome da constelação, escrito embaixo da lente
+ *   texto        — os parágrafos (dois: um de cada lado da lente)
+ *   foto         — caminho da foto (null: aparece o espaço reservado)
+ */
+window.EXTRAS = [
+  {
+    id: 'redacao',
+    nome: 'Redação',
+    constelacao: 'livro',
+    ceu: 'Constelação do Livro',
+    texto: ['Texto sobre a redação: o que você faz e desde quando.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    foto: null,
+  },
+  {
+    id: 'robotica',
+    nome: 'Robótica',
+    constelacao: 'engrenagem',
+    ceu: 'Constelação da Engrenagem',
+    texto: ['Texto sobre a robótica: equipe, projetos e competições.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    foto: null,
+  },
+  {
+    id: 'xadrez',
+    nome: 'Xadrez',
+    constelacao: 'rei',
+    ceu: 'Constelação do Rei',
+    texto: ['Texto sobre o xadrez: torneios e o que ele ensina.', 'Um destaque, uma conquista ou o que aprendeu com ele.'],
+    foto: null,
+  },
+  {
+    id: 'iniciacao',
+    nome: 'Iniciação científica',
+    area: 'Humanas',
+    constelacao: 'cerebro',
+    ceu: 'Constelação do Cérebro',
+    texto: ['Texto sobre a iniciação científica em humanas: a pesquisa e o tema.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    foto: null,
+  },
+  {
+    id: 'programacao',
+    nome: 'Programação',
+    constelacao: 'codigo',
+    ceu: 'Constelação do Código',
+    texto: ['Texto sobre a programação fora da escola: cursos e projetos.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    foto: null,
+  },
+  {
+    id: 'oratoria',
+    nome: 'Oratória',
+    constelacao: 'pulpito',
+    ceu: 'Constelação do Púlpito',
+    texto: ['Texto sobre a oratória: apresentações, debates e discursos.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
+    foto: null,
+  },
+  {
+    id: 'piano',
+    nome: 'Piano',
+    constelacao: 'notas',
+    ceu: 'Constelação das Notas',
+    texto: ['Texto sobre o piano: desde quando toca e o que gosta de tocar.', 'Um destaque, uma conquista ou o que aprendeu com ele.'],
+    foto: null,
+  },
+];

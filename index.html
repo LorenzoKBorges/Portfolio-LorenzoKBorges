@@ -104,6 +104,7 @@
             <a href="#/" data-scroll="basicas">Básicas</a>
             <a href="#/" data-scroll="tecnicas">Técnico</a>
             <a href="#/" data-scroll="sobre">Sobre</a>
+            <a href="#/" data-scroll="extras">Extras</a>
             <a href="#/" data-scroll="certificados">Certificados</a>
             <button class="nav-mode" id="nav-mode" type="button" title="Trocar entre experiência completa e modo leve">
                 <span class="nav-mode-dot"></span><span id="nav-mode-label">Modo completo</span>
@@ -233,9 +234,63 @@
             </div>
         </section>
 
-        <section class="section" id="certificados">
+        <!-- ======================= EXTRACURRICULARES =======================
+             Cada atividade é uma constelação vista pelo telescópio. A parte de baixo fica presa na
+             tela e, rolando a página para baixo, as constelações passam para o lado (script.js: EXTRAS;
+             textos em data/extras.js) -->
+        <section class="section ex-secao" id="extras">
             <div class="section-head">
                 <span class="section-index">04</span>
+                <h2 class="section-title">Extra&shy;curriculares</h2>
+                <p class="section-lead">O que eu faço além das aulas, cada coisa vista como uma constelação. Role a página e o telescópio percorre o céu.</p>
+            </div>
+        </section>
+        <div class="ex-rolagem" id="ex-rolagem" data-banna-skip>
+            <div class="ex-palco">
+                <svg class="ex-cone" id="ex-cone" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="ex-feixe" x1="0" y1="1" x2="1" y2="0">
+                            <stop offset="0" stop-color="#E2C9AB" stop-opacity=".02"/>
+                            <stop offset="1" stop-color="#E2C9AB" stop-opacity=".09"/>
+                        </linearGradient>
+                        <radialGradient id="ex-brilho">
+                            <stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/>
+                            <stop offset=".35" stop-color="#f3d9a4" stop-opacity=".45"/>
+                            <stop offset="1" stop-color="#f3d9a4" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <path class="ex-cone-luz" d=""></path>
+                    <path class="ex-cone-linhas" d=""></path>
+                </svg>
+                <div class="ex-trilho" id="ex-trilho"></div>
+                <div class="ex-telescopio" id="ex-telescopio" aria-hidden="true">
+                    <svg viewBox="0 0 200 200">
+                        <g class="ex-tripe">
+                            <path d="M100 116 L52 196 M100 116 L148 196 M100 116 L104 198"/>
+                            <circle cx="100" cy="112" r="7"/>
+                        </g>
+                        <g class="ex-tubo" id="ex-tubo">
+                            <rect x="58" y="106" width="20" height="8" rx="2"/>
+                            <path d="M78 101 L176 98 L176 122 L78 119 Z"/>
+                            <rect x="176" y="95" width="18" height="30" rx="3"/>
+                            <path d="M110 99 L110 90 M130 98 L130 89"/>
+                            <rect x="104" y="82" width="34" height="8" rx="3"/>
+                            <path d="M150 99 L150 121" class="ex-tubo-faixa"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="ex-guia" aria-hidden="true">
+                    <span class="ex-seta">←</span>
+                    <span class="ex-contagem"><b id="ex-atual">01</b> / <span id="ex-total">07</span></span>
+                    <span class="ex-barra"><i id="ex-progresso"></i></span>
+                    <span class="ex-seta">→</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="section" id="certificados">
+            <div class="section-head">
+                <span class="section-index">05</span>
                 <h2 class="section-title">Certificados</h2>
                 <p class="section-lead">Olimpíadas científicas, torneios de xadrez, cursos e eventos. Clique num certificado para ampliar.</p>
             </div>
@@ -295,6 +350,7 @@
     <script src="pulsar.js"></script>
     <script src="data/3ano.js"></script>
     <script src="data/certificados.js"></script>
+    <script src="data/extras.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

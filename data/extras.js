@@ -70,8 +70,11 @@ window.EXTRAS = [
     nome: 'Xadrez',
     constelacao: 'rei',
     ceu: 'Constelação do Rei',
-    texto: ['Texto sobre o xadrez: torneios e o que ele ensina.', 'Um destaque, uma conquista ou o que aprendeu com ele.'],
-    foto: null,
+    texto: [
+      'O xadrez sempre foi meu solo, o hobby que passou por todas as minhas fases. Diria com convicção que ele é o responsável por me fazer amadurecer comigo mesmo, focar nos objetivos e saber que o jogo depende de mim: não posso culpar ninguém além das minhas próprias escolhas. O meu lado pragmático aflora no jogo, e a estratégia com planos de longo prazo se reflete nas escolhas que faço e no meu modo de agir fora do tabuleiro.',
+      'Participo de torneios escolares, municipais, nacionais e internacionais. Por incrível que pareça, meu estilo de jogo é divergente de mim: sempre treino e foco na defesa e, por mais que me dê vontade de ir para um tudo ou nada, mantenho a disciplina de buscar a vitória com constância e com o objetivo direcionado aos momentos certos de contra-atacar.',
+    ],
+    foto: 'imagens/extras/xadrez.jpg',
   },
   {
     id: 'piano',

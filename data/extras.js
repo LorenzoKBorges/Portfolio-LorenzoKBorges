@@ -6,7 +6,8 @@
  *   constelacao  — o desenho das estrelas (cerebro, livro, engrenagem, pulpito, orion, codigo, rei, notas)
  *   ceu          — nome da constelação, escrito embaixo da projeção
  *   texto        — os parágrafos (dois: um de cada lado da projeção; no celular aparece só o segundo)
- *   foto         — caminho da foto (null: aparece o espaço reservado)
+ *   foto         — caminho da foto (null: aparece o espaço reservado). Pode ser deitada ou em pé:
+ *                  o quadro se ajusta sozinho
  */
 window.EXTRAS = [
   {
@@ -34,8 +35,11 @@ window.EXTRAS = [
     nome: 'Robótica',
     constelacao: 'engrenagem',
     ceu: 'Constelação da Engrenagem',
-    texto: ['Texto sobre a robótica: equipe, projetos e competições.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
-    foto: null,
+    texto: [
+      'Desde pequeno, sempre estive ligado a querer resolver problemas, criar ou inovar, e a robótica trouxe muito bem o que eu queria. Já no fundamental eu fazia robótica: praticava no contraturno e, em casa, construía protótipos de diversas coisas que iria criar um dia. A foto que você está vendo é do torneio da FLL Masterpiece, quando eu tinha 12 anos; minha equipe se chamava Cibernões.',
+      'Mesmo conseguindo ser o construtor, a pessoa que mexe com a parte física, minha melhor habilidade no trabalho em grupo sempre foi, e ainda é, ser o idealizador: aquela pessoa que encontra a solução e lidera o melhor caminho para que, no final, a equipe alcance o resultado desejado.',
+    ],
+    foto: 'imagens/extras/robotica.jpg',
   },
   {
     id: 'oratoria',

@@ -1262,6 +1262,19 @@ function iniciarExtras() {
   }
   mais.addEventListener('click', () => abrir(!palco.classList.contains('ex-aberto')));
 
+  // fotos em pé ganham um quadro em pé (descoberto quando a imagem carrega)
+  const retrato = {};
+  function olharFoto(x) {
+    if (!x.foto || x.foto in retrato) return;
+    retrato[x.foto] = null;
+    const im = new Image();
+    im.onload = () => {
+      retrato[x.foto] = im.naturalHeight > im.naturalWidth * 1.05;
+      if (lista[mostrado] === x) el.foto.classList.toggle('retrato', retrato[x.foto]);
+    };
+    im.src = x.foto;
+  }
+
   let mostrado = -1;
   function mostrar(i, animar) {
     if (i === mostrado) return;
@@ -1284,6 +1297,8 @@ function iniciarExtras() {
       cel.classList.remove('ex-saindo');
       el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
       el.foto.classList.toggle('sem-foto', !x.foto);
+      el.foto.classList.toggle('retrato', retrato[x.foto] === true);
+      olharFoto(x);
       el.foto.classList.remove('troca');
       void el.foto.offsetWidth;
       el.foto.classList.add('troca');
@@ -1486,7 +1501,11 @@ function iniciarExtras() {
   addEventListener('resize', () => { medir(); desenhar(0); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { visivel = es[es.length - 1].isIntersecting; ligar(); }, { rootMargin: '200px 0px' }).observe(rolagem);
+    new IntersectionObserver((es) => {
+      visivel = es[es.length - 1].isIntersecting;
+      if (visivel) lista.forEach(olharFoto); // já baixa as fotos: a troca fica sem atraso
+      ligar();
+    }, { rootMargin: '200px 0px' }).observe(rolagem);
   } else { visivel = true; ligar(); }
   addEventListener('hashchange', () => requestAnimationFrame(() => { medir(); ligar(); }));
   // para testes: mostra uma posição exata (0 = primeira constelação, 1 = segunda...)

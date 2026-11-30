@@ -697,6 +697,7 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
   font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
 }
 .ex-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex-foto.retrato { width: min(100%, 210px); aspect-ratio: 3 / 4; } /* foto em pé */
 .ex-cel { display: none; } /* só no celular */
 .ex-legenda {
   position: absolute; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); white-space: nowrap;
@@ -739,6 +740,8 @@ html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: no
   .ex-dir { top: auto; bottom: 64px; grid-template-columns: minmax(0, 1fr) 110px; align-items: end; gap: 14px; justify-items: start; text-align: left; }
   .ex-texto { font-size: 14px; min-height: 0; }
   .ex-foto { width: 110px; padding: 6px; text-align: center; font-size: 10px; }
+  .ex-foto.retrato { width: 110px; aspect-ratio: 4 / 3; } /* fechado, o quadro fica deitado mesmo: mostra o rosto */
+  .ex-foto.retrato img { object-position: 50% 22%; }
   .ex-telescopio { width: 66px; left: 10px; bottom: 196px; } /* acima do texto de baixo */
   /* os dois parágrafos juntos, cortados em 4 linhas; "Ler tudo" abre a caixa inteira */
   .ex-dir .ex-texto { display: none; }
@@ -767,6 +770,8 @@ html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: no
   .ex-palco.ex-aberto .ex-mais::after { content: ' ✕'; }
   .ex-palco.ex-aberto .ex-foto { order: -1; width: 100%; padding: 0; border-style: solid; }
   .ex-palco.ex-aberto .ex-foto.sem-foto { display: none; }
+  .ex-palco.ex-aberto .ex-foto.retrato { width: min(100%, 190px); aspect-ratio: 3 / 4; align-self: center; }
+  .ex-palco.ex-aberto .ex-foto.retrato img { object-position: 50% 50%; }
   .ex-dica { display: none; }
 }
 

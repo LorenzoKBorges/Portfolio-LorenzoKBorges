@@ -1221,6 +1221,8 @@ function iniciarExtras() {
     tubo.setAttribute('transform', `rotate(${ang.toFixed(2)} 100 110)`);
     const a = (ang * Math.PI) / 180;
     E = { x: P.x + Math.cos(a) * 94 * esc, y: P.y + Math.sin(a) * 94 * esc };
+    if (!celular && palco.classList.contains('ex-aberto')) abrir(false);
+    conferirMais();
   }
 
   // ---- os textos se reorganizam
@@ -1238,13 +1240,33 @@ function iniciarExtras() {
       if (k < 1) requestAnimationFrame(passo); else el.nome.textContent = alvo;
     })(ini);
   }
-  function palavras(no, texto) {
-    no.innerHTML = String(texto || '').split(/\s+/).filter(Boolean).map((p, i) => `<span class="ex-palavra" style="--i:${i}">${esc(p)}</span>`).join(' ');
+  const palavrasHTML = (texto, ini = 0) => String(texto || '').split(/\s+/).filter(Boolean).map((p, i) => `<span class="ex-palavra" style="--i:${ini + i}">${esc(p)}</span>`).join(' ');
+  function palavras(no, texto) { no.innerHTML = palavrasHTML(texto); }
+
+  // celular: os dois parágrafos juntos, cortados; "Ler tudo" abre uma caixa com o texto inteiro e a foto
+  const esq = palco.querySelector('.ex-esq'), dir = palco.querySelector('.ex-dir');
+  const cel = $('#ex-cel-texto'), mais = $('#ex-mais');
+  function abrir(sim) {
+    if (sim) palco.style.setProperty('--ex-topo', `${Math.round(esq.getBoundingClientRect().bottom - palco.getBoundingClientRect().top + 10)}px`);
+    palco.classList.toggle('ex-aberto', sim);
+    mais.setAttribute('aria-expanded', String(sim));
+    mais.textContent = sim ? 'Fechar' : 'Ler tudo';
+    dir.scrollTop = 0;
+    if (!sim) conferirMais();
   }
+  function conferirMais() {
+    if (palco.classList.contains('ex-aberto')) return;
+    const cabe = cel.scrollHeight <= cel.clientHeight + 8; // folga: as palavras entram de baixo
+    mais.hidden = cabe;
+    cel.classList.toggle('inteiro', cabe);
+  }
+  mais.addEventListener('click', () => abrir(!palco.classList.contains('ex-aberto')));
+
   let mostrado = -1;
   function mostrar(i, animar) {
     if (i === mostrado) return;
     mostrado = i;
+    if (palco.classList.contains('ex-aberto')) abrir(false);
     const x = lista[i], f = formacoes[i];
     el.k.textContent = `Extracurricular · ${pad(i + 1)}/${pad(lista.length)}`;
     el.area.textContent = x.area || '';
@@ -1254,9 +1276,14 @@ function iniciarExtras() {
     const troca = () => {
       palavras(el.t1, textos[0]);
       palavras(el.t2, textos[1]);
+      let n = 0;
+      cel.innerHTML = textos.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join('');
+      conferirMais();
       el.t1.classList.remove('ex-saindo');
       el.t2.classList.remove('ex-saindo');
+      cel.classList.remove('ex-saindo');
       el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
+      el.foto.classList.toggle('sem-foto', !x.foto);
       el.foto.classList.remove('troca');
       void el.foto.offsetWidth;
       el.foto.classList.add('troca');
@@ -1264,6 +1291,7 @@ function iniciarExtras() {
     if (animar && !parado()) {
       el.t1.classList.add('ex-saindo');
       el.t2.classList.add('ex-saindo');
+      cel.classList.add('ex-saindo');
       setTimeout(troca, 180);
       embaralhar(x.nome);
     } else {
@@ -1278,7 +1306,7 @@ function iniciarExtras() {
   function desenhar(dt) {
     tempo += dt;
     const n = lista.length;
-    const seg = Math.min(Math.floor(progSuave), Math.max(0, n - 2));
+    const seg = Math.max(0, Math.min(Math.floor(progSuave), n - 2));
     const fr = progSuave - seg;
     // a troca acontece no meio do caminho entre uma constelação e a outra; antes e depois, ela fica parada
     let t = n > 1 ? liso(0.3, 0.7, fr) : 0;
@@ -1441,7 +1469,7 @@ function iniciarExtras() {
   function quadro(agora) {
     if (!visivel || rolagem.offsetParent === null) { rodando = false; return; }
     requestAnimationFrame(quadro);
-    const dt = Math.min(0.05, (agora - antes) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (agora - antes) / 1000)); // o 1° quadro pode vir com hora anterior a "antes"
     antes = agora;
     const r = rolagem.getBoundingClientRect();
     const total = Math.max(1, rolagem.offsetHeight - H);

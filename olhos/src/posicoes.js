@@ -48,7 +48,7 @@ export const OLHOS = [
     celular: { x: [0.84, 0], y: [0, -26], largura: 130, graus: 20 }, // saindo por cima do documento
   },
   {
-    id: 'sobre', // o grande, embaixo dos gostos (Xadrez, Coup...) e do botão "Ver mais sobre mim"
+    id: 'sobre', // o grande, embaixo do texto e do botão "Ver mais sobre mim"
     ancora: '#sobre .bn-botao',
     x: [0, 215], y: [1, 78], largura: 372, graus: 8.6,
     celular: { ancora: '#sobre .section-head', x: [0.74, 0], y: [0, -42], largura: 170, graus: 8 },

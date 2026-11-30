@@ -697,6 +697,7 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
   font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
 }
 .ex-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex-cel { display: none; } /* só no celular */
 .ex-legenda {
   position: absolute; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); white-space: nowrap;
   font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
@@ -739,6 +740,33 @@ html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: no
   .ex-texto { font-size: 14px; min-height: 0; }
   .ex-foto { width: 110px; padding: 6px; text-align: center; font-size: 10px; }
   .ex-telescopio { width: 66px; left: 10px; bottom: 196px; } /* acima do texto de baixo */
+  /* os dois parágrafos juntos, cortados em 4 linhas; "Ler tudo" abre a caixa inteira */
+  .ex-dir .ex-texto { display: none; }
+  .ex-cel { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+  .ex-cel-texto {
+    max-height: calc(4 * 1.6em); overflow: hidden; color: var(--muted); font-size: 14px; line-height: 1.6;
+    -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent);
+  }
+  .ex-cel-texto.inteiro { -webkit-mask-image: none; mask-image: none; }
+  .ex-cel-texto p { margin: 0; }
+  .ex-cel-texto p + p { margin-top: .8em; }
+  .ex-mais {
+    padding: 8px 0; border: 0; background: none; cursor: pointer;
+    font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--sand);
+  }
+  .ex-mais::after { content: ' ↗'; }
+  .ex-palco.ex-aberto .ex-dir {
+    top: var(--ex-topo, 200px); bottom: 64px; z-index: 3; display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+    padding: 14px; overflow-y: auto; overscroll-behavior: contain;
+    border: 2px solid var(--red); background: rgba(11, 12, 18, .95); box-shadow: 4px 4px 0 var(--wine);
+  }
+  .ex-palco.ex-aberto .ex-dir > * { flex: none; } /* nada encolhe: o que não cabe rola dentro da caixa */
+  .ex-telescopio { transition: opacity .25s ease; }
+  .ex-palco.ex-aberto .ex-telescopio { opacity: 0; }
+  .ex-palco.ex-aberto .ex-cel-texto { max-height: none; -webkit-mask-image: none; mask-image: none; color: var(--text); }
+  .ex-palco.ex-aberto .ex-mais::after { content: ' ✕'; }
+  .ex-palco.ex-aberto .ex-foto { order: -1; width: 100%; padding: 0; border-style: solid; }
+  .ex-palco.ex-aberto .ex-foto.sem-foto { display: none; }
   .ex-dica { display: none; }
 }
 
@@ -784,6 +812,7 @@ html.bn-entrando, html.bn-entrando body { cursor: progress; }
 
 .about { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
 .about-text { display: grid; gap: 20px; color: var(--muted); font-size: 17px; }
+@media (min-width: 861px) { .about-text { padding-bottom: 120px; } } /* espaço para o olho grande embaixo do botão */
 .about-big { color: var(--text); font: 500 clamp(24px, 2.8vw, 38px)/1.2 var(--display); letter-spacing: -.03em; }
 .about-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; }
 .about-tags li { padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 0; background: rgba(0, 0, 0, .3); font-size: 14px; color: var(--text); }

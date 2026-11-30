@@ -1,6 +1,6 @@
 /*
  * Extracurriculares: cada uma é uma constelação vista pelo telescópio (seção "Extracurriculares").
- * Os textos e as fotos ainda são provisórios.
+ * Os textos e as fotos que ainda dizem "Texto sobre..." ou estão null são provisórios.
  *   id           — identificador
  *   nome         — nome da atividade
  *   constelacao  — o desenho das estrelas (cerebro, livro, engrenagem, pulpito, orion, codigo, rei, notas)
@@ -15,8 +15,11 @@ window.EXTRAS = [
     area: 'Humanas',
     constelacao: 'cerebro',
     ceu: 'Constelação do Cérebro',
-    texto: ['Texto sobre a iniciação científica em humanas: a pesquisa e o tema.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
-    foto: null,
+    texto: [
+      'A iniciação científica começou como uma chama pequena: sempre tive vontade de pesquisar e fazer algo do tipo, então entrei para a Iniciação Científica de Humanas e, de lá para cá, é uma das coisas de que mais gosto. No ano passado, fiz um artigo sobre Neide Mariarrosa, cantora da Ilha de Santa Catarina, e este ano fiz um sobre a identidade cultural e a preservação da memória coletiva de Franklin Cascaes.',
+      'Foi um dos ramos que mais me conectaram com a leitura científica: desenvolveu em mim metodologias, além de me possibilitar fazer entrevistas e desenvolver a escrita de artigos.',
+    ],
+    foto: 'imagens/extras/iniciacao-cientifica.jpg',
   },
   {
     id: 'redacao',

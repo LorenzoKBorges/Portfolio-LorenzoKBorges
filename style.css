@@ -680,7 +680,7 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
 .ex-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 .ex-esq, .ex-dir {
-  position: absolute; top: 50%; z-index: 2; display: grid; gap: 18px; width: min(330px, 24vw);
+  position: absolute; top: 50%; z-index: 2; display: grid; gap: 18px; width: min(350px, 25vw);
   transform: translateY(-50%);
 }
 .ex-esq { left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); justify-items: start; }
@@ -726,7 +726,7 @@ html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: no
 @media (prefers-reduced-motion: reduce) { .ex-palavra { animation: none; opacity: 1; transform: none; filter: none; } .ex-foto.troca { animation: none; } }
 
 /* o telescópio no canto */
-.ex-telescopio { position: absolute; left: clamp(8px, 3vw, 48px); bottom: clamp(8px, 2vh, 24px); width: clamp(110px, 12vw, 180px); z-index: 3; pointer-events: none; }
+.ex-telescopio { position: absolute; left: clamp(8px, 3vw, 48px); bottom: clamp(8px, 2vh, 24px); width: clamp(96px, min(12vw, 19vh), 180px); z-index: 3; pointer-events: none; }
 .ex-telescopio svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ex-telescopio path, .ex-telescopio rect, .ex-telescopio circle { fill: #11131a; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .ex-tripe path { fill: none; }

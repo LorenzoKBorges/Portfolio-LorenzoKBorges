@@ -217,6 +217,11 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', 
 // texto, links e habilidades da atividade (a gaveta das habilidades começa fechada)
 function conteudoCartao(fav) {
   if (!fav.titulo) return '<p class="ca-vazio">Aqui entra uma das duas atividades favoritas desta área.</p>';
+  // (o material só carrega quando o cartão abre: o cartão é montado nessa hora)
+  const midias = (fav.midia || [])
+    .filter((m) => m.tipo === 'embed')
+    .map((m) => `<div class="ca-embed" style="aspect-ratio:${esc(m.ratio || '16/9')}"><iframe loading="lazy" src="${esc(m.src)}" title="${esc(fav.titulo)}" allowfullscreen allow="fullscreen"></iframe></div>`)
+    .join('');
   const textos = (fav.texto || []).map((t) => `<p class="ca-texto">${esc(t)}</p>`).join('');
   const links = (fav.links || []).length
     ? `<div class="ca-links">${fav.links.map((l) => `<a class="ca-link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`
@@ -226,7 +231,7 @@ function conteudoCartao(fav) {
     ? `<details class="ca-gaveta"><summary>Habilidades <span class="ca-g-n">${hab.length}</span><span class="ca-g-icone" aria-hidden="true">+</span></summary>` +
       `<ul class="ca-skills">${hab.map(([c, d]) => `<li class="${/^C/.test(c) ? 'ca-comp' : ''}"><b>${esc(c)}</b><span>${esc(d)}</span></li>`).join('')}</ul></details>`
     : '';
-  return textos + links + gaveta;
+  return midias + textos + links + gaveta;
 }
 
 function focar(k) {

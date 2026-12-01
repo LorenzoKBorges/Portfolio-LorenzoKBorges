@@ -8,6 +8,7 @@
  *     area        — id de uma das AREAS
  *     titulo      — nome da atividade
  *     ano         — ano em que foi feita (ex.: '1° ano')
+ *     midia       — lista de { tipo: 'embed', src, ratio? } (Canva, vídeo...; ratio padrão '16/9')
  *     texto       — lista de parágrafos
  *     links       — lista de { label, href }
  *     habilidades — lista de [código, descrição] (como em data/3ano.js)
@@ -42,7 +43,22 @@ window.FAVORITAS = [
   { area: 'natureza', titulo: null, ano: null },
   { area: 'tecnico', titulo: null, ano: null },
   { area: 'linguagens', titulo: null, ano: null },
-  { area: 'matematica', titulo: null, ano: null },
+  {
+    area: 'matematica',
+    titulo: 'Poliedros de Platão',
+    ano: '2° ano',
+    midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAGye3QU7vY/IUJjS9xLIz-nUTwnDBSzrQ/view?embed' }],
+    texto: [
+      'Foi a minha atividade de matemática favorita do 2° ano. Nesse trabalho, eu e meu grupo montamos os poliedros com jujubas e palitos, entendendo de maneira prática as figuras tridimensionais.',
+    ],
+    links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAGye3QU7vY/IUJjS9xLIz-nUTwnDBSzrQ/view' }],
+    habilidades: [
+      ['C3', 'Construir noções de variação de grandezas para a compreensão da realidade e a solução de problemas do cotidiano.'],
+      ['H18', 'Identificar e representar relações entre grandezas por meio de funções e sequências trabalhadas no 2º ano, reconhecendo suas leis de formação, domínios, imagens e representações gráficas.'],
+      ['H19', 'Analisar e interpretar gráficos, tabelas e leis de formação (crescimento, decrescimento, periodicidade, amplitude, variação percentual ou razão de progressão) em situações cotidianas, científicas ou tecnológicas.'],
+      ['H20', 'Resolver situações-problema utilizando os modelos algébricos e funcionais do 2º ano, avaliando a adequação do modelo e interpretando os resultados no contexto do problema.'],
+    ],
+  },
   { area: 'humanas', titulo: null, ano: null },
   { area: 'natureza', titulo: null, ano: null },
   { area: 'tecnico', titulo: null, ano: null },

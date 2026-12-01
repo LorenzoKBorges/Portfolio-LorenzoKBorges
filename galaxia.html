@@ -132,6 +132,8 @@
         .ca-titulo { margin: 0; font: 800 clamp(20px, 1.85vw, 25px)/1.08 var(--display); letter-spacing: -.04em; text-transform: uppercase; overflow-wrap: anywhere; } /* (o ✕ fica na altura da linha de cima) */
         .ca-corpo { display: grid; gap: 12px; }
         .ca-corpo:empty { display: none; }
+        .ca-embed { position: relative; width: 100%; max-width: 100%; background: #0c0a14; border: 1px solid var(--line); }
+        .ca-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .ca-texto { margin: 0; color: #CFCBC4; font-size: 14.5px; line-height: 1.6; }
         .ca-vazio { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
         .ca-links { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -152,7 +154,7 @@
         .ca-skills li.ca-comp { color: var(--paper); }
         .ca-skills b { font: 500 12px/1.5 var(--mono); color: var(--trilha); }
         .ca-fechar {
-            position: absolute; top: 16px; right: 16px; width: 38px; height: 38px;
+            position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; /* fica na altura da linha de cima, sem encostar no título */
             border: 2px solid var(--trilha); border-radius: 0; background: transparent; cursor: pointer; font-size: 15px;
         }
         .ca-fechar:hover { background: var(--red); }

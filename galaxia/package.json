@@ -1,0 +1,14 @@
+{
+  "name": "galaxia-favoritas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Galáxia das 10 atividades favoritas do portfólio (three.js, mesmo modelo de arte do Big Bang e dos sistemas solares).",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --alias:three=./node_modules/three --outfile=galaxia.js",
+    "dev": "esbuild src/main.js --bundle --sourcemap --format=iife --target=es2019 --alias:three=./node_modules/three --outfile=galaxia.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "three": "0.180.0"
+  }
+}

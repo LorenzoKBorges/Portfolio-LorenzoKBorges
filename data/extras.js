@@ -43,7 +43,7 @@ window.EXTRAS = [
     constelacao: 'engrenagem',
     ceu: 'Constelação da Engrenagem',
     texto: [
-      'Desde pequeno, sempre estive ligado a querer resolver problemas, criar ou inovar, e a robótica trouxe muito bem o que eu queria. Já no fundamental eu fazia robótica: praticava no contraturno e, em casa, construía protótipos de diversas coisas que iria criar um dia. A foto que você está vendo é do torneio da FLL Masterpiece, quando eu tinha 12 anos; minha equipe se chamava Cibernões.',
+      'Desde pequeno, sempre estive ligado a querer resolver problemas, criar ou inovar, e a robótica trouxe muito bem o que eu queria. Já no Ensino Fundamental eu fazia robótica: praticava no contraturno e, em casa, construía protótipos de diversas coisas que iria criar um dia. A foto que você está vendo é do torneio da FLL Masterpiece, quando eu tinha 12 anos; minha equipe se chamava Cibernões.',
       'Mesmo conseguindo ser o construtor, a pessoa que mexe com a parte física, minha melhor habilidade no trabalho em grupo sempre foi, e ainda é, ser o idealizador: aquela pessoa que encontra a solução e lidera o melhor caminho para que, no final, a equipe alcance o resultado desejado.',
     ],
     foto: 'imagens/extras/robotica.jpg',

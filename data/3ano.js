@@ -37,7 +37,7 @@ const PROJETO_BP = {
   titulo: 'Projeto da BP · Promotora de crédito',
   tag: 'Desenvolvimento de Backend',
   texto: [
-    'Participamos de uma competição organizada pela BP, na qual liderei meu grupo a solucionar um problema baseado em uma situação real de uma promotora de créditos.',
+    'Participamos de uma competição organizada pela BP, na qual liderei meu grupo na solução de um problema baseado em uma situação real de uma promotora de crédito.',
     'Desenvolvemos um backend para atender às necessidades apresentadas, aplicando conhecimentos de programação e banco de dados, além de trabalho em equipe e resolução de problemas.'
   ],
   midia: [{ tipo: 'img', src: 'imagens/foto-bp-site.png', alt: 'Tela do projeto da BP' }],
@@ -173,7 +173,7 @@ const PORTFOLIO = {
           tag: 'A Silenciosa Ruína da Elegância Contemporânea',
           area: 'Língua Portuguesa',
           texto: [
-            'Nessa atividade, eu e meu grupo tivemos que escolher um tema para fazer um vídeo no estilo manifesto. Nós escolhemos falar sobre o decaimento da moda.',
+            'Nessa atividade, eu e meu grupo tivemos que escolher um tema para fazer um vídeo no estilo manifesto. Nós escolhemos falar sobre a decadência da moda.',
             'Falamos de como o consumismo e a produção em massa fizeram as roupas perderem o charme e comparamos, por exemplo, com a moda vintage: como vestidos e acessórios mudaram.'
           ],
           midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHLRa7V2h8/b5U1Jj4B9dMXMyhaVxdKtw/watch?embed' }],
@@ -189,7 +189,7 @@ const PORTFOLIO = {
           area: 'Redação',
           texto: [
             'Uma redação sobre o tema "Os perigos do autodiagnóstico de transtornos mentais nas redes sociais no Brasil".',
-            'Realizar essa redação me ajudou muito, com as dicas da prof. Natali, a melhorar na parte da conclusão.'
+            'Fazer essa redação, com as dicas da professora Natali, me ajudou muito a melhorar a conclusão.'
           ],
           midia: [{ tipo: 'img', src: 'imagens/os-perigos-da-au.png', alt: 'Print da redação, nota 760' }],
           habilidades: [
@@ -201,8 +201,8 @@ const PORTFOLIO = {
           tag: 'O que eu gosto, em inglês',
           area: 'Inglês',
           texto: [
-            'A atividade consistiu em escrever as coisas favoritas de diferentes áreas artísticas, como banda, filme...',
-            'Sempre é bom praticar inglês: atividades como essa fazem não perder o costume de se comunicar em outra língua.'
+            'A atividade consistiu em escrever, em inglês, sobre as minhas coisas favoritas em diferentes áreas artísticas, como bandas e filmes.',
+            'É sempre bom praticar inglês: atividades como essa ajudam a não perder o costume de se comunicar em outra língua.'
           ],
           midia: [{ tipo: 'doc', src: 'https://docs.google.com/document/d/1YJ4BYgtgcY8ZsDcVTCHs-DOE0R6t8tKqTef5zFQbtDw/preview', ratio: '4/3' }],
           links: [{ label: 'Abrir documento', href: 'https://docs.google.com/document/d/1YJ4BYgtgcY8ZsDcVTCHs-DOE0R6t8tKqTef5zFQbtDw/edit?usp=sharing' }],
@@ -427,7 +427,7 @@ const PORTFOLIO = {
           tag: 'Análise de tirinha',
           area: 'Biologia',
           texto: [
-            'A atividade analisou uma tirinha que aborda o Evolucionismo de forma crítica e bem-humorada. Através da inversão de papéis, a charge questiona a ideia de evolução como sinônimo de superioridade, destacando comportamentos humanos contraditórios.',
+            'A atividade analisou uma tirinha que aborda o Evolucionismo de forma crítica e bem-humorada. Por meio da inversão de papéis, a tirinha questiona a ideia de evolução como sinônimo de superioridade, destacando comportamentos humanos contraditórios.',
             'A interpretação permitiu refletir sobre como o humor pode ser usado para provocar críticas sociais e científicas.'
           ],
           midia: [{ tipo: 'img', src: 'imagens/tirinha_sobre_evolucao.jpg', alt: 'Tirinha sobre evolução' }],

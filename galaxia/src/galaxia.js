@@ -198,9 +198,14 @@ export class Galaxia {
         braco = Math.floor(rand() * BRACOS);
         const envelope = sorteio > 0.75;
         const L = RAIO * comprimento[braco];
-        r = L * (0.07 + 0.93 * Math.pow(rand(), 0.85));
-        if (rand() < 0.14) r *= 1 + Math.abs(gauss(rand)) * 0.16; // algumas passam da ponta
-        apagar = 1 - 0.7 * smoothstep(L * 0.7, L * 1.2, r); // e a ponta vai apagando (sem um fim reto)
+        // da metade do braço para fora as estrelas ficam cada vez mais raras (sorteio com descarte)
+        // e mais fracas, até sumirem: a ponta se desfaz, sem uma borda
+        let x;
+        do x = 0.07 + 1.38 * Math.pow(rand(), 0.85);
+        while (rand() > 1 - smoothstep(0.45, 1.45, x));
+        r = L * x;
+        apagar = 1 - 0.8 * smoothstep(0.5, 1.4, x);
+        tam *= 1 - 0.35 * smoothstep(0.6, 1.4, x);
         const largura = envelope ? 0.19 : 0.095 + 0.05 * (r / RAIO); // (rad) o braço abre para a ponta
         a = anguloDoBraco(braco, r) + gauss(rand) * largura;
         y = gauss(rand) * (envelope ? 2.4 : 1.7) * (1 - (r / RAIO) * 0.5);
@@ -217,7 +222,8 @@ export class Galaxia {
         // poeira de estrelas fracas entre os braços: rareia aos poucos para fora (perfil exponencial)
         // e o contorno é ondulado
         a = rand() * TAU;
-        r = Math.max(6 + rand() * 10, RAIO * 0.36 * -Math.log(1 - rand() * 0.96) * borda(a));
+        r = Math.max(6 + rand() * 10, RAIO * 0.34 * -Math.log(1 - rand() * 0.985) * borda(a));
+        apagar = 1 - 0.6 * smoothstep(RAIO * 0.6, RAIO * 1.3, r);
         y = gauss(rand) * 2.6;
         c.copy(cEntre).multiplyScalar(0.6);
         tam *= 0.8;
@@ -284,7 +290,8 @@ export class Galaxia {
         const s = sprite(tex.nuvens[(k + j) % tex.nuvens.length], corArea(k), 24 + rn() * 22 + r * 0.16, 0);
         s.position.set(Math.cos(a) * r, (rn() - 0.5) * 2, Math.sin(a) * r);
         s.material.rotation = rn() * TAU;
-        s.userData = { k, r, op: 0.06 + rn() * 0.05 };
+        // (as nuvens também apagam perto da ponta)
+        s.userData = { k, r, op: (0.06 + rn() * 0.05) * (1 - 0.75 * smoothstep(0.45, 1, j / 11)) };
         this.disco.add(s);
         this.nuvens.push(s);
       }

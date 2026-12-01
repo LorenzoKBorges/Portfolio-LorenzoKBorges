@@ -308,12 +308,14 @@ botaoGirar.addEventListener('click', () => {
 
 // ------------------------------------------------------------------ apresentação automática
 
-// Ctrl+M (no portfólio ou aqui) liga a apresentação: depois de 17 s sem ninguém mexer em nada,
-// abre a próxima atividade, na ordem dos braços (01, 02... 10 e volta para a 01).
+// Ctrl+M (no portfólio ou aqui) liga a apresentação: a primeira atividade abre 5 s depois de a galáxia
+// aparecer e, depois, a cada 17 s sem ninguém mexer em nada, abre a próxima atividade, na ordem dos braços (01, 02... 10 e volta para a 01).
 // Qualquer movimento do mouse, toque, rolagem ou tecla recomeça a contagem.
 const DESCANSO = 17; // segundos
+const PRIMEIRA = 5; // a primeira atividade abre 5 s depois de a galáxia aparecer
 const avisoApresentacao = document.getElementById('apresentacao');
 const barraApresentacao = document.getElementById('apresentacao-barra');
+const dicaApresentacao = document.getElementById('apresentacao-d');
 let apresentando = false;
 let parado = 0; // segundos sem mexer
 function ligarApresentacao(sim) {
@@ -328,11 +330,15 @@ function passoApresentacao(dt) {
   if (!apresentando) return;
   // (a contagem só anda com a galáxia pronta e a câmera parada)
   if (!viagem && entrada >= 1) parado += dt;
-  if (parado >= DESCANSO) {
+  // (antes da primeira atividade, a espera é menor)
+  const espera = focado === null ? PRIMEIRA : DESCANSO;
+  if (parado >= espera) {
     parado = 0;
     focar(focado === null ? 0 : (focado + 1) % BRACOS);
   }
-  barraApresentacao.style.transform = `scaleX(${Math.min(1, parado / DESCANSO).toFixed(3)})`;
+  const dica = focado === null ? 'Primeira atividade em 5 s · Ctrl+M para sair' : 'Troca a cada 17 s parado · Ctrl+M para sair';
+  if (dicaApresentacao.textContent !== dica) dicaApresentacao.textContent = dica;
+  barraApresentacao.style.transform = `scaleX(${Math.min(1, parado / espera).toFixed(3)})`;
 }
 if (new URLSearchParams(location.search).has('apresentacao')) ligarApresentacao(true);
 

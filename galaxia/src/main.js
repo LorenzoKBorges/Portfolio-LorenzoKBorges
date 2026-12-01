@@ -306,7 +306,42 @@ botaoGirar.addEventListener('click', () => {
   if (focado === null) controles.autoRotate = girarSozinho;
 });
 
+// ------------------------------------------------------------------ apresentação automática
+
+// Ctrl+M (no portfólio ou aqui) liga a apresentação: depois de 17 s sem ninguém mexer em nada,
+// abre a próxima atividade, na ordem dos braços (01, 02... 10 e volta para a 01).
+// Qualquer movimento do mouse, toque, rolagem ou tecla recomeça a contagem.
+const DESCANSO = 17; // segundos
+const avisoApresentacao = document.getElementById('apresentacao');
+const barraApresentacao = document.getElementById('apresentacao-barra');
+let apresentando = false;
+let parado = 0; // segundos sem mexer
+function ligarApresentacao(sim) {
+  apresentando = sim;
+  parado = 0;
+  avisoApresentacao.hidden = !sim;
+  document.body.classList.toggle('apresentando', sim);
+}
+const mexeu = () => { parado = 0; };
+for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, mexeu, { passive: true, capture: true });
+function passoApresentacao(dt) {
+  if (!apresentando) return;
+  // (a contagem só anda com a galáxia pronta e a câmera parada)
+  if (!viagem && entrada >= 1) parado += dt;
+  if (parado >= DESCANSO) {
+    parado = 0;
+    focar(focado === null ? 0 : (focado + 1) % BRACOS);
+  }
+  barraApresentacao.style.transform = `scaleX(${Math.min(1, parado / DESCANSO).toFixed(3)})`;
+}
+if (new URLSearchParams(location.search).has('apresentacao')) ligarApresentacao(true);
+
 addEventListener('keydown', (e) => {
+  if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'm') {
+    e.preventDefault();
+    ligarApresentacao(!apresentando);
+    return;
+  }
   if (e.key === 'Escape') desfocar();
   if (focado !== null && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) focar((focado + (e.key === 'ArrowRight' ? 1 : BRACOS - 1)) % BRACOS);
 });
@@ -369,6 +404,7 @@ function quadro(agora) {
   ultimo = agora;
   relogio += dt;
   entrada = Math.min(1, entrada + dt / (reduzirMovimento ? 0.6 : 3.4));
+  passoApresentacao(dt);
 
   sobre = sobreRotulo ?? (ponteiroDentro && !viagem && !inicioToque ? bracoSobPonteiro() : null);
   renderer.domElement.style.cursor = sobre !== null ? 'pointer' : '';
@@ -478,4 +514,4 @@ viajar({ destinoPos: (out) => posicaoVisao(out, 0.5), destinoAlvo: (out) => out.
 renderer.setAnimationLoop(quadro);
 document.body.classList.add('pronto');
 // para testes: abre uma atividade, ou volta para a galáxia (null)
-window.__galaxia = { focar: (k) => (k === null ? desfocar() : focar(k)), vista: aplicarVista, pular: () => { entrada = 1; if (viagem) viagem.t = viagem.duracao; } };
+window.__galaxia = { focar: (k) => (k === null ? desfocar() : focar(k)), vista: aplicarVista, pular: () => { entrada = 1; if (viagem) viagem.t = viagem.duracao; }, esperar: (seg) => { parado += seg; } };

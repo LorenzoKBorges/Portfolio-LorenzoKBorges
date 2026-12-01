@@ -41,3 +41,11 @@ npm install
 ```bash
 npm run build
 ```
+
+## Apresentação automática (Ctrl+M)
+
+Na página inicial do portfólio, **Ctrl+M** abre a galáxia em apresentação automática
+(`galaxia.html?apresentacao`). Depois de **17 segundos sem ninguém mexer em nada** (mouse, toque,
+rolagem ou tecla), ela abre a próxima atividade, na ordem dos braços: 01, 02... 10 e volta para a 01.
+Qualquer movimento recomeça a contagem. Um aviso mostra o tempo até a próxima troca.
+Na galáxia, Ctrl+M liga e desliga a apresentação.

@@ -164,6 +164,27 @@
         .ca-fechar:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
         .ca-dica { font: 500 10px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--dim); }
 
+        /* ---------------- apresentação automática ---------------- */
+        .apresentacao {
+            position: fixed; z-index: 7; top: 22px; right: clamp(16px, 4vw, 44px); width: 250px;
+            display: grid; gap: 6px; padding: 10px 12px 12px;
+            border: 1px solid rgba(229, 229, 229, .18); background: rgba(8, 5, 16, .7);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        }
+        .ap-t { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--paper); }
+        .ap-t i { width: 8px; height: 8px; border-radius: 50%; background: #ff5fa2; box-shadow: 0 0 10px #ff5fa2; animation: ap-pisca 1.6s ease-in-out infinite; }
+        @keyframes ap-pisca { 50% { opacity: .35; } }
+        .ap-d { font: 500 10px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+        .ap-trilho { height: 2px; background: rgba(229, 229, 229, .15); overflow: hidden; }
+        .ap-trilho b { display: block; height: 100%; background: var(--trilha); transform: scaleX(0); transform-origin: 0 50%; }
+        /* com o cartão aberto no computador, o aviso vai para a esquerda, embaixo do título */
+        body.com-foco .apresentacao { top: 150px; right: auto; left: clamp(16px, 4vw, 44px); }
+        @media (max-width: 720px) {
+            .apresentacao { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; }
+            body.com-foco .apresentacao { top: 16px; bottom: auto; left: 16px; right: 16px; }
+            body.apresentando .rodape { display: none; } /* na apresentação a legenda e as dicas dão lugar ao aviso */
+        }
+
         /* entrada da interface */
         .topo, .rodape, .vistas { opacity: 0; transition: opacity 1s var(--ease) 1.4s; }
         body.pronto .topo, body.pronto .rodape, body.pronto .vistas { opacity: 1; }
@@ -208,6 +229,13 @@
             <p class="sub">Cada braço é uma atividade. Os dois braços de uma área ficam um de frente para o outro, com a mesma cor.</p>
         </div>
     </header>
+
+    <!-- apresentação automática (Ctrl+M): troca de atividade depois de 17 s parado -->
+    <div class="apresentacao" id="apresentacao" hidden role="status">
+        <span class="ap-t"><i></i>Apresentação automática</span>
+        <span class="ap-d">Troca a cada 17 s parado · Ctrl+M para sair</span>
+        <span class="ap-trilho"><b id="apresentacao-barra"></b></span>
+    </div>
 
     <div class="vistas" role="group" aria-label="Pontos de vista">
         <span class="vistas-rotulo">Vista</span>

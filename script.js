@@ -1970,6 +1970,15 @@ addEventListener('pageshow', (e) => {
   // voltou pelo botão do navegador com a página guardada na memória: não precisa da marca
   if (e.persisted) try { sessionStorage.removeItem('lkb-sistemas'); } catch { /* nada */ }
 });
+// Ctrl+M na página inicial: abre a galáxia em apresentação automática (troca de atividade sozinha)
+addEventListener('keydown', (e) => {
+  if (!e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'm') return;
+  if (location.hash.replace(/^#\/?/, '')) return; // só na página inicial (não numa matéria nem no buraco negro)
+  e.preventDefault();
+  try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.setItem('lkb-faixa', 'ver-galaxia'); } catch { /* nada */ }
+  location.href = 'galaxia.html?apresentacao';
+});
+
 // Galáxia das favoritas: por enquanto a faixa é só um link; ao voltar, o site também abre direto nela
 $('#ver-galaxia').addEventListener('click', () => {
   try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.setItem('lkb-faixa', 'ver-galaxia'); } catch { /* nada */ }

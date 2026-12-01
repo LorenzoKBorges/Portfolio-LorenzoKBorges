@@ -708,6 +708,7 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
 .ex-longo3 .ex-foto { width: min(100%, 180px); }
 .ex-longo2 .ex-foto.retrato { width: min(100%, 160px); }
 .ex-longo3 .ex-foto.retrato { width: min(100%, 130px); }
+.ex-foto.sem-foto { display: none; } /* atividade ainda sem foto: o quadro some */
 .ex-cel { display: none; } /* só no celular */
 .ex-legenda {
   position: absolute; left: 50%; z-index: 2; margin: 0; transform: translateX(-50%); white-space: nowrap;
@@ -780,6 +781,7 @@ html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: no
   .ex-palco.ex-aberto .ex-mais::after { content: ' ✕'; }
   .ex-palco.ex-aberto .ex-foto { order: -1; width: 100%; padding: 0; border-style: solid; }
   .ex-palco.ex-aberto .ex-foto.sem-foto { display: none; }
+  .ex-dir.sem-foto { grid-template-columns: minmax(0, 1fr); }
   .ex-palco.ex-aberto .ex-foto.retrato { width: min(100%, 190px); aspect-ratio: 3 / 4; align-self: center; }
   .ex-palco.ex-aberto .ex-foto.retrato img { object-position: 50% 50%; }
   .ex-dica { display: none; }

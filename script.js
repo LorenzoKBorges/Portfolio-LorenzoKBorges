@@ -1310,7 +1310,7 @@ function iniciarExtras() {
     if (W <= 860) { if (redistribuir) distribuir(1); return; } // no celular os textos vão em .ex-cel
     const cx = palco.getBoundingClientRect(), t = tele.getBoundingClientRect();
     const topo = Math.max(84, (menu ? menu.getBoundingClientRect().bottom - cx.top : 0) + 14);
-    const teleTopo = t.top - cx.top + t.width * 0.41 - 14; // o desenho do telescópio começa a ~41% da caixa
+    const teleTopo = t.top - cx.top + t.width * 0.28 - 16; // o tubo inclinado sobe até ~28% da caixa
     const livreDir = 2 * (H / 2 - topo), livreEsq = 2 * Math.min(H / 2 - topo, teleTopo - H / 2);
     const ajustar = () => {
       const kDir = nivelar(dir, livreDir);
@@ -1345,6 +1345,11 @@ function iniciarExtras() {
     el.legenda.innerHTML = `<b>${esc(x.ceu || '')}</b> · ${f.principais} estrelas principais`;
     const textos = x.texto || [];
     const troca = () => {
+      el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
+      el.foto.classList.toggle('sem-foto', !x.foto);
+      dir.classList.toggle('sem-foto', !x.foto); // sem foto, o quadro some (não fica um espaço vazio)
+      el.foto.classList.toggle('retrato', retrato[x.foto] === true);
+      olharFoto(x);
       textosAtuais = textos;
       cel.innerHTML = blocos(textos);
       ritmo(cel);
@@ -1353,10 +1358,6 @@ function iniciarExtras() {
       el.t1.classList.remove('ex-saindo');
       el.t2.classList.remove('ex-saindo');
       cel.classList.remove('ex-saindo');
-      el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
-      el.foto.classList.toggle('sem-foto', !x.foto);
-      el.foto.classList.toggle('retrato', retrato[x.foto] === true);
-      olharFoto(x);
       el.foto.classList.remove('troca');
       void el.foto.offsetWidth;
       el.foto.classList.add('troca');

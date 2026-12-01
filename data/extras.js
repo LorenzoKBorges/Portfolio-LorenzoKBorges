@@ -1,6 +1,5 @@
 /*
  * Extracurriculares: cada uma é uma constelação vista pelo telescópio (seção "Extracurriculares").
- * Os textos e as fotos que ainda dizem "Texto sobre..." ou estão null são provisórios.
  *   id           — identificador
  *   nome         — nome da atividade
  *   constelacao  — o desenho das estrelas (cerebro, livro, engrenagem, pulpito, orion, codigo, rei, notas)
@@ -30,8 +29,13 @@ window.EXTRAS = [
     nome: 'Redação',
     constelacao: 'livro',
     ceu: 'Constelação do Livro',
-    texto: ['Texto sobre a redação: o que você faz e desde quando.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
-    foto: null,
+    texto: [
+      'Minha relação com a escrita começou a realmente ser definida em 2024, por meio das aulas de redação no contraturno escolar. Inicialmente, o foco estava principalmente na preparação para o ENEM, desenvolvendo minha capacidade de argumentação, organização de ideias e construção textual. Entretanto, com o tempo, percebi que a escrita poderia ir muito além dos modelos dissertativos.',
+      'Passei a explorar também a produção de contos e crônicas, escrevendo ocasionalmente quando surge alguma ideia ou inspiração. É uma atividade que encaro de maneira mais espontânea, sem a mesma cobrança que existe nos estudos, mas que me permite experimentar com palavras, personagens e diferentes formas de narrar.',
+      'Meu principal projeto nessa área é um livro que comecei a escrever no ano passado. Embora não seja algo que desenvolva com uma rotina rígida, já tenho boa parte da história estruturada em minha cabeça e pretendo concluir e lançar a obra quando completar 18 anos, em 2028.',
+      'A escrita me proporciona uma liberdade diferente das outras atividades que pratico. É um espaço em que posso explorar a criatividade, desenvolver minhas próprias ideias e transformar pensamentos em histórias. Mais do que um compromisso, é um projeto pessoal que quero amadurecer no meu próprio ritmo.',
+    ],
+    foto: null, // por enquanto sem foto
   },
   {
     id: 'robotica',

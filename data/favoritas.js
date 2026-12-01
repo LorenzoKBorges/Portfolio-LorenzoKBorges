@@ -9,6 +9,7 @@
  *     titulo      — nome da atividade
  *     ano         — ano em que foi feita (ex.: '1° ano')
  *     midia       — lista de { tipo: 'embed', src, ratio? } (Canva, vídeo...; ratio padrão '16/9')
+ *                   ou { tipo: 'img', src, alt } (clicar abre a foto inteira)
  *     texto       — lista de parágrafos
  *     links       — lista de { label, href }
  *     habilidades — lista de [código, descrição] (como em data/3ano.js)
@@ -39,7 +40,16 @@ window.FAVORITAS = [
       ['H35', 'Aplicar conceitos associados à lógica matemática (proposições, conectivos lógicos, tabelas-verdade e raciocínio lógico-dedutivo) ou analisar argumentos e algoritmos, frequentemente articulados à lógica computacional e à resolução estruturada de problemas.'],
     ],
   },
-  { area: 'humanas', titulo: null, ano: null },
+  {
+    area: 'humanas',
+    titulo: 'Johannes Kepler',
+    ano: null,
+    midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHcgm41Yvk/uuOkkInMjfBTzwWLTOUolQ/view?embed' }],
+    texto: [
+      'Após uma aula sobre este período, escolhemos um cientista da época e pesquisamos sobre ele e seu impacto na ciência, com suas teorias e as leis das órbitas planetárias. A apresentação foi feita no Canva.',
+    ],
+    links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHcgm41Yvk/uuOkkInMjfBTzwWLTOUolQ/view' }],
+  },
   { area: 'natureza', titulo: null, ano: null },
   { area: 'tecnico', titulo: null, ano: null },
   { area: 'linguagens', titulo: null, ano: null },
@@ -59,7 +69,20 @@ window.FAVORITAS = [
       ['H20', 'Resolver situações-problema utilizando os modelos algébricos e funcionais do 2º ano, avaliando a adequação do modelo e interpretando os resultados no contexto do problema.'],
     ],
   },
-  { area: 'humanas', titulo: null, ano: null },
+  {
+    area: 'humanas',
+    titulo: 'Júri da Era Vargas',
+    ano: '3° ano',
+    midia: [{ tipo: 'img', src: 'imagens/juri-era-vargas.jpg', alt: 'Júri simulado no auditório, com o retrato de Getúlio Vargas no telão' }],
+    texto: [
+      'A atividade consistiu em um júri simulado sobre a Era Vargas, abordando aspectos como economia, populismo, censura e perseguição política. Atuando como promotor, defendi Vargas por meio de argumentos históricos e participei de um debate sobre as contradições de seu governo. A experiência contribuiu para o desenvolvimento da argumentação e do pensamento crítico.',
+    ],
+    habilidades: [
+      ['H30', 'Analisar as lutas sociais e conquistas obtidas no que se refere às mudanças nas legislações ou nas políticas públicas.'],
+      ['H27', 'Analisar hipóteses e questões ambientais, sociais, econômicas, políticas e culturais, a partir de leituras e debates.'],
+      ['H26', 'Comparar pontos de vista e ações sobre práticas do indivíduo ou grupo social em diferentes contextos.'],
+    ],
+  },
   { area: 'natureza', titulo: null, ano: null },
   { area: 'tecnico', titulo: null, ano: null },
 ];

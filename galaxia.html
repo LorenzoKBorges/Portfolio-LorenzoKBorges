@@ -134,6 +134,9 @@
         .ca-corpo:empty { display: none; }
         .ca-embed { position: relative; width: 100%; max-width: 100%; background: #0c0a14; border: 1px solid var(--line); }
         .ca-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .ca-img { display: block; border: 1px solid var(--line); cursor: zoom-in; }
+        .ca-img img { display: block; width: 100%; height: auto; max-height: 260px; object-fit: cover; }
+        .ca-img:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
         .ca-texto { margin: 0; color: #CFCBC4; font-size: 14.5px; line-height: 1.6; }
         .ca-vazio { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
         .ca-links { display: flex; flex-wrap: wrap; gap: 8px; }

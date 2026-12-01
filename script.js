@@ -1221,6 +1221,9 @@ function iniciarExtras() {
     tubo.setAttribute('transform', `rotate(${ang.toFixed(2)} 100 110)`);
     const a = (ang * Math.PI) / 180;
     E = { x: P.x + Math.cos(a) * 94 * esc, y: P.y + Math.sin(a) * 94 * esc };
+    if (!celular && palco.classList.contains('ex-aberto')) abrir(false);
+    conferirMais();
+    caber();
   }
 
   // ---- os textos se reorganizam
@@ -1238,13 +1241,103 @@ function iniciarExtras() {
       if (k < 1) requestAnimationFrame(passo); else el.nome.textContent = alvo;
     })(ini);
   }
-  function palavras(no, texto) {
-    no.innerHTML = String(texto || '').split(/\s+/).filter(Boolean).map((p, i) => `<span class="ex-palavra" style="--i:${i}">${esc(p)}</span>`).join(' ');
+  const palavrasHTML = (texto, ini = 0) => String(texto || '').split(/\s+/).filter(Boolean).map((p, i) => `<span class="ex-palavra" style="--i:${ini + i}">${esc(p)}</span>`).join(' ');
+  // parágrafos com as palavras numeradas em sequência (entram uma depois da outra)
+  const blocos = (lst) => { let n = 0; return lst.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join(''); };
+  // textos compridos: as palavras entram mais rápido, para o texto todo aparecer em ~1,5 s
+  const ritmo = (no) => no.style.setProperty('--passo', `${Math.min(22, 1500 / Math.max(1, no.querySelectorAll('.ex-palavra').length)).toFixed(1)}ms`);
+  // computador: os primeiros `corte` parágrafos à esquerda da projeção, o resto à direita
+  let textosAtuais = [], corteAtual = 0;
+  function distribuir(corte) {
+    corteAtual = corte;
+    el.t1.innerHTML = blocos(textosAtuais.slice(0, corte));
+    el.t2.innerHTML = blocos(textosAtuais.slice(corte));
+    ritmo(el.t1);
+    ritmo(el.t2);
   }
+
+  // celular: os dois parágrafos juntos, cortados; "Ler tudo" abre uma caixa com o texto inteiro e a foto
+  const esq = palco.querySelector('.ex-esq'), dir = palco.querySelector('.ex-dir');
+  const cel = $('#ex-cel-texto'), mais = $('#ex-mais');
+  function abrir(sim) {
+    if (sim) palco.style.setProperty('--ex-topo', `${Math.round(esq.getBoundingClientRect().bottom - palco.getBoundingClientRect().top + 10)}px`);
+    palco.classList.toggle('ex-aberto', sim);
+    mais.setAttribute('aria-expanded', String(sim));
+    mais.textContent = sim ? 'Fechar' : 'Ler tudo';
+    dir.scrollTop = 0;
+    if (!sim) conferirMais();
+  }
+  function conferirMais() {
+    if (palco.classList.contains('ex-aberto')) return;
+    const cabe = cel.scrollHeight <= cel.clientHeight + 8; // folga: as palavras entram de baixo
+    mais.hidden = cabe;
+    cel.classList.toggle('inteiro', cabe);
+  }
+  mais.addEventListener('click', () => abrir(!palco.classList.contains('ex-aberto')));
+
+  // fotos em pé ganham um quadro em pé (descoberto quando a imagem carrega)
+  const retrato = {};
+  function olharFoto(x) {
+    if (!x.foto || x.foto in retrato) return;
+    retrato[x.foto] = null;
+    const im = new Image();
+    im.onload = () => {
+      retrato[x.foto] = im.naturalHeight > im.naturalWidth * 1.05;
+      if (lista[mostrado] === x) { el.foto.classList.toggle('retrato', retrato[x.foto]); caber(); }
+    };
+    im.src = x.foto;
+  }
+
+  // computador: se os textos não cabem entre o menu e o telescópio, a letra diminui e a foto encolhe
+  const menu = $('#nav');
+  // (cada lado por conta própria; o da esquerda acompanha de perto o da direita, para não destoar)
+  const NIVEIS = ['ex-longo1', 'ex-longo2', 'ex-longo3'];
+  function nivelar(col, livre, minimo = 0) {
+    col.classList.remove(...NIVEIS);
+    let k = 0;
+    while (k < NIVEIS.length && (k < minimo || col.offsetHeight > livre)) {
+      col.classList.remove(...NIVEIS);
+      col.classList.add(NIVEIS[k++]);
+    }
+    return k;
+  }
+  // Se nem com a letra menor cabe, um parágrafo passa da direita para a esquerda (só quando o texto
+  // troca: `redistribuir`; ao redimensionar, só ajusta a letra, para as palavras não entrarem de novo)
+  function caber(redistribuir = false) {
+    esq.classList.remove(...NIVEIS);
+    dir.classList.remove(...NIVEIS);
+    const n = textosAtuais.filter(Boolean).length;
+    if (W <= 860) { if (redistribuir) distribuir(1); return; } // no celular os textos vão em .ex-cel
+    const cx = palco.getBoundingClientRect(), t = tele.getBoundingClientRect();
+    const topo = Math.max(84, (menu ? menu.getBoundingClientRect().bottom - cx.top : 0) + 14);
+    const teleTopo = t.top - cx.top + t.width * 0.28 - 16; // o tubo inclinado sobe até ~28% da caixa
+    const livreDir = 2 * (H / 2 - topo), livreEsq = 2 * Math.min(H / 2 - topo, teleTopo - H / 2);
+    const ajustar = () => {
+      const kDir = nivelar(dir, livreDir);
+      const kEsq = nivelar(esq, livreEsq, kDir - 1);
+      // quanto passa (≤ 0: cabe) e o quanto a letra precisou diminuir
+      return { sobra: Math.max(dir.offsetHeight - livreDir, esq.offsetHeight - livreEsq), nivel: Math.max(kDir, kEsq) };
+    };
+    if (!redistribuir) { ajustar(); return; }
+    // de todas as divisões, a que cabe com a letra maior (no empate, mais texto à direita);
+    // se nenhuma cabe, a que passa menos
+    let melhor = null;
+    for (let corte = 1; corte <= Math.max(1, n - 1); corte++) {
+      distribuir(corte);
+      const r = ajustar(), cabe = r.sobra <= 0;
+      if (cabe && r.nivel === 0) return;
+      const ganha = !melhor || (cabe && (!melhor.cabe || r.nivel < melhor.nivel)) || (!cabe && !melhor.cabe && r.sobra < melhor.sobra);
+      if (ganha) melhor = { corte, cabe, ...r };
+    }
+    if (melhor.corte !== corteAtual) distribuir(melhor.corte);
+    ajustar();
+  }
+
   let mostrado = -1;
   function mostrar(i, animar) {
     if (i === mostrado) return;
     mostrado = i;
+    if (palco.classList.contains('ex-aberto')) abrir(false);
     const x = lista[i], f = formacoes[i];
     el.k.textContent = `Extracurricular · ${pad(i + 1)}/${pad(lista.length)}`;
     el.area.textContent = x.area || '';
@@ -1252,11 +1345,19 @@ function iniciarExtras() {
     el.legenda.innerHTML = `<b>${esc(x.ceu || '')}</b> · ${f.principais} estrelas principais`;
     const textos = x.texto || [];
     const troca = () => {
-      palavras(el.t1, textos[0]);
-      palavras(el.t2, textos[1]);
+      el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
+      el.foto.classList.toggle('sem-foto', !x.foto);
+      dir.classList.toggle('sem-foto', !x.foto); // sem foto, o quadro some (não fica um espaço vazio)
+      el.foto.classList.toggle('retrato', retrato[x.foto] === true);
+      olharFoto(x);
+      textosAtuais = textos;
+      cel.innerHTML = blocos(textos);
+      ritmo(cel);
+      conferirMais();
+      caber(true);
       el.t1.classList.remove('ex-saindo');
       el.t2.classList.remove('ex-saindo');
-      el.foto.innerHTML = x.foto ? `<img src="${esc(x.foto)}" alt="${esc(x.nome)}" loading="lazy">` : 'Foto em breve';
+      cel.classList.remove('ex-saindo');
       el.foto.classList.remove('troca');
       void el.foto.offsetWidth;
       el.foto.classList.add('troca');
@@ -1264,6 +1365,7 @@ function iniciarExtras() {
     if (animar && !parado()) {
       el.t1.classList.add('ex-saindo');
       el.t2.classList.add('ex-saindo');
+      cel.classList.add('ex-saindo');
       setTimeout(troca, 180);
       embaralhar(x.nome);
     } else {
@@ -1278,7 +1380,7 @@ function iniciarExtras() {
   function desenhar(dt) {
     tempo += dt;
     const n = lista.length;
-    const seg = Math.min(Math.floor(progSuave), Math.max(0, n - 2));
+    const seg = Math.max(0, Math.min(Math.floor(progSuave), n - 2));
     const fr = progSuave - seg;
     // a troca acontece no meio do caminho entre uma constelação e a outra; antes e depois, ela fica parada
     let t = n > 1 ? liso(0.3, 0.7, fr) : 0;
@@ -1441,7 +1543,7 @@ function iniciarExtras() {
   function quadro(agora) {
     if (!visivel || rolagem.offsetParent === null) { rodando = false; return; }
     requestAnimationFrame(quadro);
-    const dt = Math.min(0.05, (agora - antes) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (agora - antes) / 1000)); // o 1° quadro pode vir com hora anterior a "antes"
     antes = agora;
     const r = rolagem.getBoundingClientRect();
     const total = Math.max(1, rolagem.offsetHeight - H);
@@ -1458,7 +1560,11 @@ function iniciarExtras() {
   addEventListener('resize', () => { medir(); desenhar(0); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { visivel = es[es.length - 1].isIntersecting; ligar(); }, { rootMargin: '200px 0px' }).observe(rolagem);
+    new IntersectionObserver((es) => {
+      visivel = es[es.length - 1].isIntersecting;
+      if (visivel) lista.forEach(olharFoto); // já baixa as fotos: a troca fica sem atraso
+      ligar();
+    }, { rootMargin: '200px 0px' }).observe(rolagem);
   } else { visivel = true; ligar(); }
   addEventListener('hashchange', () => requestAnimationFrame(() => { medir(); ligar(); }));
   // para testes: mostra uma posição exata (0 = primeira constelação, 1 = segunda...)

@@ -60,8 +60,12 @@ window.EXTRAS = [
     nome: 'Astronomia',
     constelacao: 'orion',
     ceu: 'Constelação de Órion',
-    texto: ['Texto sobre a astronomia: o que estuda, observa ou já participou.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
-    foto: null,
+    texto: [
+      'A astronomia sempre foi uma das minhas maiores fontes de curiosidade e reflexão. Há mais de cinco anos estudo e me dedico à área, participando ativamente da OBA (Olimpíada Brasileira de Astronomia e Astronáutica) e da MOBFOG (Mostra Brasileira de Foguetes), além de aprofundar meus conhecimentos por meio do clube de astronomia do qual faço parte.',
+      'Ao longo dessa trajetória, acompanhei minha própria evolução, conquistando medalhas de bronze e prata até alcançar, no ano passado, um resultado que me marcou especialmente: gabaritei a olimpíada e conquistei a medalha de ouro.',
+      'Mais do que as conquistas acadêmicas, a astronomia é um dos assuntos que mais despertam minha admiração. É um campo sobre o qual consigo passar horas estudando, refletindo e conversando sem perder o interesse. Quanto mais aprendo sobre o universo, mais percebo a dimensão daquilo que ainda desconhecemos — e é justamente isso que mantém minha curiosidade acesa.',
+    ],
+    foto: 'imagens/certificados/oba-2025.webp', // o mesmo certificado da seção Certificados
   },
   {
     id: 'programacao',

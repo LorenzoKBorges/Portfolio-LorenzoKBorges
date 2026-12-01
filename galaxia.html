@@ -117,7 +117,8 @@
 
         /* ---------------- cartão da atividade (abre ao clicar num braço) ---------------- */
         .cartao {
-            position: fixed; z-index: 6; right: clamp(16px, 4vw, 44px); top: 50%; width: min(380px, calc(100vw - 32px));
+            position: fixed; z-index: 6; right: clamp(16px, 4vw, 44px); top: 50%; width: min(400px, calc(100vw - 32px));
+            max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--trilha) transparent;
             display: grid; gap: 10px; padding: 22px 24px 24px;
             border: 2px solid var(--trilha); background: rgba(8, 5, 16, .86);
             backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -127,9 +128,29 @@
         }
         .cartao.on { opacity: 1; transform: translate(0, -50%); }
         .ca-k { display: flex; gap: 10px; font: 500 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--trilha); padding-right: 44px; }
-        .ca-titulo { margin: 0; font: 800 clamp(22px, 2.4vw, 32px)/1.05 var(--display); letter-spacing: -.04em; text-transform: uppercase; padding-right: 44px; }
-        .ca-texto { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-        .ca-texto:empty { display: none; }
+        .cartao { grid-template-columns: minmax(0, 1fr); } /* nada alarga o cartão: palavra comprida quebra */
+        .ca-titulo { margin: 0; font: 800 clamp(20px, 1.85vw, 25px)/1.08 var(--display); letter-spacing: -.04em; text-transform: uppercase; overflow-wrap: anywhere; } /* (o ✕ fica na altura da linha de cima) */
+        .ca-corpo { display: grid; gap: 12px; }
+        .ca-corpo:empty { display: none; }
+        .ca-texto { margin: 0; color: #CFCBC4; font-size: 14.5px; line-height: 1.6; }
+        .ca-vazio { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+        .ca-links { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ca-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; background: var(--paper); color: #161920; font-weight: 600; font-size: 13px; transition: background .2s; }
+        .ca-link:hover { background: var(--sand); }
+        .ca-link:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+        .ca-gaveta { border: 1px solid var(--line); background: rgba(255, 255, 255, .02); }
+        .ca-gaveta summary { display: flex; align-items: center; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; font-weight: 600; font-size: 13.5px; }
+        .ca-gaveta summary::-webkit-details-marker { display: none; }
+        .ca-gaveta summary:focus-visible { outline: 2px solid var(--paper); outline-offset: -2px; }
+        .ca-g-n { font: 500 10px/1 var(--mono); padding: 3px 7px; background: rgba(229, 229, 229, .08); color: var(--muted); }
+        .ca-g-icone { margin-left: auto; font: 400 18px/1 var(--mono); color: var(--trilha); transition: transform .3s var(--ease); }
+        .ca-gaveta[open] .ca-g-icone { transform: rotate(45deg); }
+        .ca-gaveta[open] summary { border-bottom: 1px solid var(--line); }
+        .ca-skills { list-style: none; margin: 0; padding: 4px 13px 10px; }
+        .ca-skills li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: #CFCBC4; }
+        .ca-skills li:last-child { border-bottom: 0; }
+        .ca-skills li.ca-comp { color: var(--paper); }
+        .ca-skills b { font: 500 12px/1.5 var(--mono); color: var(--trilha); }
         .ca-fechar {
             position: absolute; top: 16px; right: 16px; width: 38px; height: 38px;
             border: 2px solid var(--trilha); border-radius: 0; background: transparent; cursor: pointer; font-size: 15px;
@@ -161,7 +182,7 @@
             .vistas-rotulo { display: none; }
             .vista-btn { flex: none; padding: 8px 9px; font-size: 10px; }
             /* cartão como folha que sobe de baixo */
-            .cartao { top: auto; bottom: 0; left: 0; right: 0; width: auto; border-width: 2px 0 0; box-shadow: none; transform: translateY(30px); }
+            .cartao { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 58vh; max-height: 58dvh; border-width: 2px 0 0; box-shadow: none; transform: translateY(30px); }
             .cartao.on { transform: none; }
             body.com-foco .vistas { display: none; }
             body.com-foco .sub { display: none; }
@@ -201,7 +222,7 @@
         <button class="ca-fechar" id="cartao-fechar" type="button" aria-label="Fechar">✕</button>
         <span class="ca-k"><span id="cartao-n"></span><span id="cartao-area"></span></span>
         <h2 class="ca-titulo" id="cartao-titulo"></h2>
-        <p class="ca-texto" id="cartao-texto"></p>
+        <div class="ca-corpo" id="cartao-corpo"></div>
         <span class="ca-dica">← → troca de braço · Esc volta</span>
     </aside>
 

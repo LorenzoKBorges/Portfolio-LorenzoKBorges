@@ -203,7 +203,7 @@ const cartao = {
   n: document.getElementById('cartao-n'),
   area: document.getElementById('cartao-area'),
   titulo: document.getElementById('cartao-titulo'),
-  texto: document.getElementById('cartao-texto'),
+  corpo: document.getElementById('cartao-corpo'),
 };
 let focado = null; // índice do braço aberto
 let sobre = null; // braço com o mouse em cima (no canvas)
@@ -213,6 +213,22 @@ const vRel = new THREE.Vector3();
 const vFoco = new THREE.Vector3();
 const posFocoAnterior = new THREE.Vector3();
 
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+// texto, links e habilidades da atividade (a gaveta das habilidades começa fechada)
+function conteudoCartao(fav) {
+  if (!fav.titulo) return '<p class="ca-vazio">Aqui entra uma das duas atividades favoritas desta área.</p>';
+  const textos = (fav.texto || []).map((t) => `<p class="ca-texto">${esc(t)}</p>`).join('');
+  const links = (fav.links || []).length
+    ? `<div class="ca-links">${fav.links.map((l) => `<a class="ca-link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`
+    : '';
+  const hab = fav.habilidades || [];
+  const gaveta = hab.length
+    ? `<details class="ca-gaveta"><summary>Habilidades <span class="ca-g-n">${hab.length}</span><span class="ca-g-icone" aria-hidden="true">+</span></summary>` +
+      `<ul class="ca-skills">${hab.map(([c, d]) => `<li class="${/^C/.test(c) ? 'ca-comp' : ''}"><b>${esc(c)}</b><span>${esc(d)}</span></li>`).join('')}</ul></details>`
+    : '';
+  return textos + links + gaveta;
+}
+
 function focar(k) {
   if (k === null || k === focado) return;
   focado = k;
@@ -221,10 +237,11 @@ function focar(k) {
   document.body.classList.add('com-foco');
   document.documentElement.style.setProperty('--trilha', area.cor);
   cartao.n.textContent = `Braço ${pad(k + 1)}`;
-  cartao.area.textContent = area.nome;
+  cartao.area.textContent = [area.nome, fav.ano].filter(Boolean).join(' · ');
   cartao.titulo.textContent = fav.titulo || 'Em breve';
-  cartao.texto.textContent = fav.titulo ? '' : 'Aqui entra uma das duas atividades favoritas desta área.';
+  cartao.corpo.innerHTML = conteudoCartao(fav);
   cartao.el.hidden = false;
+  cartao.el.scrollTop = 0;
   requestAnimationFrame(() => cartao.el.classList.add('on'));
   controles.autoRotate = false;
   // a câmera vai para perto do aglomerado, por fora da galáxia e um pouco acima,

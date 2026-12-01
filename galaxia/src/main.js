@@ -220,7 +220,7 @@ function conteudoCartao(fav) {
   // (o material só carrega quando o cartão abre: o cartão é montado nessa hora)
   const midias = (fav.midia || [])
     .map((m) => {
-      if (m.tipo === 'embed') return `<div class="ca-embed" style="aspect-ratio:${esc(m.ratio || '16/9')}"><iframe loading="lazy" src="${esc(m.src)}" title="${esc(fav.titulo)}" allowfullscreen allow="fullscreen"></iframe></div>`;
+      if (m.tipo === 'embed' || m.tipo === 'doc') return `<div class="ca-embed" style="aspect-ratio:${esc(m.ratio || (m.tipo === 'doc' ? '3/4' : '16/9'))}"><iframe loading="lazy" src="${esc(m.src)}" title="${esc(fav.titulo)}" allowfullscreen allow="fullscreen"></iframe></div>`;
       if (m.tipo === 'img') return `<a class="ca-img" href="${esc(m.src)}" target="_blank" rel="noopener" aria-label="Abrir a foto inteira"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}"></a>`;
       return '';
     })

@@ -8,7 +8,8 @@
  *     area        — id de uma das AREAS
  *     titulo      — nome da atividade
  *     ano         — ano em que foi feita (ex.: '1° ano')
- *     midia       — lista de { tipo: 'embed', src, ratio? } (Canva, vídeo...; ratio padrão '16/9')
+ *     midia       — lista de { tipo: 'embed' | 'doc', src, ratio? } (Canva, vídeo, documento do
+ *                   Google...; ratio padrão '16/9', ou '3/4' para documento)
  *                   ou { tipo: 'img', src, alt } (clicar abre a foto inteira)
  *     texto       — lista de parágrafos
  *     links       — lista de { label, href }
@@ -43,14 +44,31 @@ window.FAVORITAS = [
   {
     area: 'humanas',
     titulo: 'Johannes Kepler',
-    ano: null,
+    ano: '2° ano',
     midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHcgm41Yvk/uuOkkInMjfBTzwWLTOUolQ/view?embed' }],
     texto: [
       'Após uma aula sobre este período, escolhemos um cientista da época e pesquisamos sobre ele e seu impacto na ciência, com suas teorias e as leis das órbitas planetárias. A apresentação foi feita no Canva.',
     ],
     links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHcgm41Yvk/uuOkkInMjfBTzwWLTOUolQ/view' }],
   },
-  { area: 'natureza', titulo: null, ano: null },
+  {
+    area: 'natureza',
+    titulo: 'Relatório do termômetro',
+    ano: '2° ano',
+    midia: [{ tipo: 'doc', src: 'https://docs.google.com/document/d/1QgZ67zEBYUjVY2VdnO_H6030alLbeOd43ApQf1O5aeo/preview?tab=t.0' }],
+    texto: [
+      'Em trio, tivemos a missão de criar um termômetro. Tivemos a ideia de usar o princípio da dilatação térmica: quando um corpo esquenta, ele se expande. Depois da montagem, testamos e deu certo: quando o álcool que estava dentro da garrafa esquentava, o ar junto com ele também dilatava, fazendo o líquido subir.',
+    ],
+    links: [{ label: 'Ver o relatório', href: 'https://docs.google.com/document/d/1QgZ67zEBYUjVY2VdnO_H6030alLbeOd43ApQf1O5aeo/preview?tab=t.0' }],
+    habilidades: [
+      ['C5', 'Entender métodos e procedimentos próprios das ciências naturais e aplicá-los em diferentes contextos (especialmente o estudo da matéria, suas propriedades e transformações químicas).'],
+      ['H24', 'Utilizar códigos e nomenclatura da Química para caracterizar materiais, substâncias ou transformações químicas (fórmulas moleculares, equações químicas, símbolos e normas da IUPAC).'],
+      ['H25', 'Caracterizar materiais ou substâncias, identificando etapas, rendimentos ou implicações biológicas, sociais, econômicas ou ambientais de sua obtenção ou produção (processos industriais, matérias-primas, pureza, rendimento de reações e impactos ambientais).'],
+      ['H26', 'Avaliar implicações sociais, ambientais e/ou econômicas na produção ou no consumo de recursos energéticos ou minerais, identificando transformações químicas ou de energia envolvidas nesses processos (combustíveis, termoquímica, mineração, fontes de energia).'],
+      ['H27', 'Avaliar propostas de intervenção no meio ambiente aplicando conhecimentos químicos, observando riscos ou benefícios (tratamento de água e esgoto, controle de poluentes, reciclagem, descarte de resíduos e química verde).'],
+      ['H28', 'Associar características ou propriedades das substâncias (como solubilidade, polaridade, forças intermoleculares, acidez/basicidade ou condutividade) aos seus usos no cotidiano, na indústria ou nos sistemas biológicos.'],
+    ],
+  },
   { area: 'tecnico', titulo: null, ano: null },
   { area: 'linguagens', titulo: null, ano: null },
   {
@@ -83,6 +101,21 @@ window.FAVORITAS = [
       ['H26', 'Comparar pontos de vista e ações sobre práticas do indivíduo ou grupo social em diferentes contextos.'],
     ],
   },
-  { area: 'natureza', titulo: null, ano: null },
+  {
+    area: 'natureza',
+    titulo: 'Óleos essenciais',
+    ano: '3° ano',
+    midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHWlClKlWc/ZLldwGaQmNxGkv3R3gvPOg/view?embed', ratio: '16/25' }],
+    texto: [
+      'A atividade prática envolveu a extração de óleo essencial do manjericão e o estudo dos processos utilizados. Durante o desenvolvimento, produzimos vídeos para registrar as etapas e, ao final, organizamos os conhecimentos adquiridos em um e-book. O trabalho permitiu explorar, na prática, conceitos relacionados à química e à extração de substâncias naturais.',
+    ],
+    links: [{ label: 'Ver e-book no Canva', href: 'https://www.canva.com/design/DAHWlClKlWc/ZLldwGaQmNxGkv3R3gvPOg/view' }],
+    habilidades: [
+      ['C5', 'Determinar as características das tecnologias associadas às Ciências da Natureza aplicadas em diferentes serviços ou contextos produtivos: indústria, manufatura, agricultura, agroindústria, extrativismo.'],
+      ['H12', 'Relacionar informações para construir modelos em Ciência e Tecnologia.'],
+      ['H24', 'Descrever propriedades físicas, químicas e/ou biológicas dos materiais, relacionando-as às suas finalidades.'],
+      ['H25', 'Identificar matérias-primas e etapas de transformação, descrevendo processos físicos, químicos e/ou biológicos.'],
+    ],
+  },
   { area: 'tecnico', titulo: null, ano: null },
 ];

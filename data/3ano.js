@@ -257,8 +257,12 @@ const PORTFOLIO = {
           midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHFhkmpHFg/Ai0pz-1RSfhyaQLSZAFglA/view?embed', ratio: '4/5' }],
           links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHFhkmpHFg/Ai0pz-1RSfhyaQLSZAFglA/view' }],
           habilidades: [
-            ['C3', 'H15, H16, H20'],
-            ['C6', 'H39']
+            ['C3', 'Considerar o ser humano como agente de transformação dos espaços e territórios, avaliando os aspectos políticos, econômicos e sociais dessa atuação.'],
+            ['H15', 'Analisar as ações de ocupação dos diversos espaços e territórios e os efeitos nas relações do ser humano com a natureza. A análise considera os princípios geográficos de localização, distribuição, ordem, conexão e causalidade.'],
+            ['H16', 'Comparar os significados de fronteiras, de territórios e de vazio (espacial, temporal e cultural) em diferentes sociedades e períodos históricos.'],
+            ['H20', 'Analisar as relações sociais da vida cotidiana, considerando seus estilos, valores, condutas e formas de organização nos espaços.'],
+            ['C6', 'Avaliar a sociedade como um sistema complexo, estruturado sob os aspectos políticos, econômicos e sociais.'],
+            ['H39', 'Relacionar o papel das instituições sociais, políticas e econômicas (como o Estado, sindicatos, empresas e legislações) às questões e transformações do mundo do trabalho.']
           ],
           hashtags: ['História', 'PrimeiraGuerra', 'Jornalismo']
         },
@@ -291,12 +295,15 @@ const PORTFOLIO = {
           midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHDv0aqe2Q/qqF5rjinXPqr2iL1sFkJzg/view?embed' }],
           links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHDv0aqe2Q/qqF5rjinXPqr2iL1sFkJzg/view' }],
           habilidades: [
-            ['C2', 'H8, H10, H12']
+            ['C2', 'Analisar a formação de territórios e fronteiras em diferentes tempos e espaços, mediante a compreensão das relações de poder que determinam as territorialidades e o papel geopolítico dos Estados-nação.'],
+            ['H8', 'Analisar a ação dos Estados nacionais no que se refere à dinâmica dos fluxos populacionais e no enfrentamento de problemas de ordem econômico-social.'],
+            ['H10', 'Reconhecer a dinâmica da organização dos movimentos sociais e a importância da participação da coletividade na transformação da realidade histórico-geográfica.'],
+            ['H12', 'Analisar o papel da justiça como instituição na organização das sociedades.']
           ],
           hashtags: ['História', 'Imperialismo', 'Egito']
         },
         {
-          titulo: 'Relações Geopolíticas Pós WWI',
+          titulo: 'Relações Geopolíticas Pós-Primeira Guerra',
           tag: 'Relações nazi-soviéticas',
           area: 'História',
           texto: [

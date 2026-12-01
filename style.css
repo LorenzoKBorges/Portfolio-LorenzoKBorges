@@ -685,6 +685,8 @@ html.lite .vg-galaxia i { animation: none; }
   background: radial-gradient(circle at 30% 30%, var(--red), transparent 60%), radial-gradient(circle at 80% 80%, var(--wine), transparent 65%), var(--sand);
 }
 .feature-placeholder span { font: 800 clamp(40px, 6vw, 80px)/1 var(--display); letter-spacing: -.05em; text-transform: uppercase; color: var(--ink); mix-blend-mode: overlay; }
+.feature-media { container-type: inline-size; }
+.feature-placeholder span.longo { font-size: clamp(26px, 3vw, 44px); font-size: 10.5cqw; } /* palavra comprida (ex.: Hackathon): cabe na largura do cartão */
 .feature-body { position: relative; padding: 22px; display: grid; gap: 6px; }
 .feature-n { font: 500 12px/1 var(--mono); color: var(--tec-ink); }
 .feature h4 { font: 700 20px/1.15 var(--display); letter-spacing: -.03em; }

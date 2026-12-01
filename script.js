@@ -51,14 +51,14 @@ function renderHome() {
   const destaques = [
     { a: GRAND_PRIX, rota: '#/tecnicas/iot', n: '01' },
     { a: PROJETO_BP, rota: '#/tecnicas/desenvolvimento', n: '02' },
-    { a: PORTFOLIO.tecnicas.find((m) => m.id === 'iot').atividades[1], rota: '#/tecnicas/iot', n: '03' }
+    { a: HACKATHON_NSC, rota: '#/tecnicas/implantacao', n: '03' }
   ];
   $('#feature-row').innerHTML = destaques.map(({ a, rota, n }) => {
     const onde = todas.filter((m) => m.atividades.includes(a)).map((m) => m.nome);
     const img = a.midia.find((m) => m.tipo === 'img');
     return `
       <a class="feature" href="${rota}">
-        <div class="feature-media">${img ? `<img src="${esc(img.src)}" alt="" loading="lazy">` : `<div class="feature-placeholder"><span>${esc(a.titulo.split(' ')[0])}</span></div>`}</div>
+        <div class="feature-media">${img ? `<img src="${esc(img.src)}" alt="" loading="lazy">` : `<div class="feature-placeholder"><span${a.titulo.split(' ')[0].length > 6 ? ' class="longo"' : ''}>${esc(a.titulo.split(' ')[0])}</span></div>`}</div>
         <div class="feature-body">
           <span class="feature-n">${n}</span>
           <h4>${esc(a.titulo)}</h4>
@@ -1980,9 +1980,10 @@ addEventListener('keydown', (e) => {
 });
 
 // Galáxia das favoritas: por enquanto a faixa é só um link; ao voltar, o site também abre direto nela
-$('#ver-galaxia').addEventListener('click', () => {
+// (o item "Favoritas" do menu também leva à galáxia)
+document.querySelectorAll('#ver-galaxia, [data-faixa="ver-galaxia"]').forEach((el) => el.addEventListener('click', () => {
   try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.setItem('lkb-faixa', 'ver-galaxia'); } catch { /* nada */ }
-});
+}));
 let faixaDeVolta = 'ver-sistemas';
 try { faixaDeVolta = sessionStorage.getItem('lkb-faixa') || faixaDeVolta; sessionStorage.removeItem('lkb-faixa'); } catch { /* nada */ }
 if (HTML.classList.contains('de-volta') && !location.hash.replace(/^#\/?/, '')) {

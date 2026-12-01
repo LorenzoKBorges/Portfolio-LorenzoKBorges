@@ -67,7 +67,7 @@ window.EXTRAS = [
     ceu: 'Constelação de Órion',
     texto: [
       'A astronomia sempre foi uma das minhas maiores fontes de curiosidade e reflexão. Há mais de cinco anos me dedico à área, participando da OBA (Olimpíada Brasileira de Astronomia e Astronáutica) e da MOBFOG (Mostra Brasileira de Foguetes), além do clube de astronomia do qual faço parte.',
-      'Ao longo dessa trajetória, conquistei medalhas de bronze e prata até alcançar, no ano passado, o resultado que mais me marcou: gabaritei a olimpíada e conquistei a medalha de ouro.',
+      'Ao longo dessa trajetória, conquistei a medalha de bronze e, no ano passado, alcancei o resultado que mais me marcou: gabaritei a olimpíada e conquistei a medalha de ouro.',
       'Mais do que as conquistas, a astronomia é um assunto sobre o qual consigo passar horas estudando, refletindo e conversando. Quanto mais aprendo sobre o universo, mais percebo a dimensão do que ainda desconhecemos — e é isso que mantém minha curiosidade acesa.',
     ],
     foto: 'imagens/certificados/oba-2025.webp', // o mesmo certificado da seção Certificados
@@ -80,7 +80,7 @@ window.EXTRAS = [
     texto: [
       'A programação sempre esteve ligada à minha vontade de criar e transformar ideias em soluções. Desde pequeno desenvolvo projetos por conta própria, aprendendo novas ferramentas conforme os desafios aparecem. Com apenas 13 anos, já apresentava na CDL um aplicativo desenvolvido por mim, o início de uma relação ainda mais prática com a tecnologia.',
       'Fiz cursos de desenvolvimento de jogos, aplicativos e Python, além da formação em Análise de Sistemas, com JavaScript, SQL, Node.js e Prisma. Gosto especialmente de animações e experiências interativas, mas também desenvolvo soluções completas, pensando até em transformá-las em produtos.',
-      'Também participo de hackathons e competições de tecnologia, que me desafiam a pensar rápido, trabalhar em equipe e resolver problemas reais. Conquistei uma medalha no Creative and Tech Challenge de 2026 e avancei até a segunda fase da Olimpíada Brasileira de Informática (OBI).',
+      'Também participo de hackathons e competições de tecnologia, que me desafiam a pensar rápido, trabalhar em equipe e resolver problemas reais. Conquistei o 2° lugar no Creative and Tech Challenge de 2026 e avancei até a segunda fase da Olimpíada Brasileira de Informática (OBI).',
       'Para mim, programar é tirar uma ideia do papel: começar com uma página em branco e terminar com algo que antes só existia na minha cabeça.',
     ],
     foto: 'imagens/extras/programacao.jpg',

@@ -5,7 +5,9 @@
  *   nome         — nome da atividade
  *   constelacao  — o desenho das estrelas (cerebro, livro, engrenagem, pulpito, orion, codigo, rei, notas)
  *   ceu          — nome da constelação, escrito embaixo da projeção
- *   texto        — os parágrafos (dois: um de cada lado da projeção; no celular aparece só o segundo)
+ *   texto        — os parágrafos: o 1° fica à esquerda da projeção e os outros à direita, com a foto
+ *                  (se não couber, a letra diminui e a foto encolhe). No celular vão todos juntos,
+ *                  cortados, com "Ler tudo"
  *   foto         — caminho da foto (null: aparece o espaço reservado). Pode ser deitada ou em pé:
  *                  o quadro se ajusta sozinho
  */
@@ -46,8 +48,12 @@ window.EXTRAS = [
     nome: 'Oratória',
     constelacao: 'pulpito',
     ceu: 'Constelação do Púlpito',
-    texto: ['Texto sobre a oratória: apresentações, debates e discursos.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
-    foto: null,
+    texto: [
+      'A comunicação sempre foi uma habilidade muito presente na minha vida. Desde pequeno, meus pais incentivaram e trabalharam minha capacidade de me expressar, argumentar e transmitir ideias. Ao longo dos anos, também recebi diversos elogios pela minha persuasão e facilidade em defender meus pontos de vista, características que acabaram despertando meu interesse pela oratória e pelos debates.',
+      'No Ensino Médio, passei a participar ativamente de discussões e debates, encontrando neles um espaço para colocar minhas habilidades à prova. Até hoje, permaneço invicto nos debates dos quais participei nesse período, uma marca da qual me orgulho, mas que considero resultado principalmente da preparação, da capacidade de construir argumentos e de compreender diferentes perspectivas.',
+      'Essa trajetória também se refletiu na escolha da maioria dos meus colegas para representar a turma como orador na formatura. Para mim, a comunicação vai muito além de falar bem: trata-se de saber ouvir, interpretar, construir argumentos e encontrar a melhor maneira de transmitir uma ideia.',
+    ],
+    foto: 'imagens/extras/oratoria.jpg',
   },
   {
     id: 'astronomia',

@@ -1223,6 +1223,7 @@ function iniciarExtras() {
     E = { x: P.x + Math.cos(a) * 94 * esc, y: P.y + Math.sin(a) * 94 * esc };
     if (!celular && palco.classList.contains('ex-aberto')) abrir(false);
     conferirMais();
+    caber();
   }
 
   // ---- os textos se reorganizam
@@ -1270,9 +1271,33 @@ function iniciarExtras() {
     const im = new Image();
     im.onload = () => {
       retrato[x.foto] = im.naturalHeight > im.naturalWidth * 1.05;
-      if (lista[mostrado] === x) el.foto.classList.toggle('retrato', retrato[x.foto]);
+      if (lista[mostrado] === x) { el.foto.classList.toggle('retrato', retrato[x.foto]); caber(); }
     };
     im.src = x.foto;
+  }
+
+  // computador: se os textos não cabem entre o menu e o telescópio, a letra diminui e a foto encolhe
+  const menu = $('#nav');
+  // (cada lado por conta própria; o da esquerda acompanha de perto o da direita, para não destoar)
+  const NIVEIS = ['ex-longo1', 'ex-longo2', 'ex-longo3'];
+  function nivelar(col, livre, minimo = 0) {
+    col.classList.remove(...NIVEIS);
+    let k = 0;
+    while (k < NIVEIS.length && (k < minimo || col.offsetHeight > livre)) {
+      col.classList.remove(...NIVEIS);
+      col.classList.add(NIVEIS[k++]);
+    }
+    return k;
+  }
+  function caber() {
+    esq.classList.remove(...NIVEIS);
+    dir.classList.remove(...NIVEIS);
+    if (W <= 860) return;
+    const cx = palco.getBoundingClientRect(), t = tele.getBoundingClientRect();
+    const topo = Math.max(84, (menu ? menu.getBoundingClientRect().bottom - cx.top : 0) + 14);
+    const teleTopo = t.top - cx.top + t.width * 0.41 - 14; // o desenho do telescópio começa a ~41% da caixa
+    const kDir = nivelar(dir, 2 * (H / 2 - topo));
+    nivelar(esq, 2 * Math.min(H / 2 - topo, teleTopo - H / 2), kDir - 1);
   }
 
   let mostrado = -1;
@@ -1288,10 +1313,12 @@ function iniciarExtras() {
     const textos = x.texto || [];
     const troca = () => {
       palavras(el.t1, textos[0]);
-      palavras(el.t2, textos[1]);
-      let n = 0;
-      cel.innerHTML = textos.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join('');
+      // parágrafos com as palavras numeradas em sequência (entram uma depois da outra)
+      const blocos = (lst) => { let n = 0; return lst.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join(''); };
+      el.t2.innerHTML = blocos(textos.slice(1));
+      cel.innerHTML = blocos(textos);
       conferirMais();
+      caber();
       el.t1.classList.remove('ex-saindo');
       el.t2.classList.remove('ex-saindo');
       cel.classList.remove('ex-saindo');

@@ -153,7 +153,7 @@ export class Galaxia {
 
     // ---- estrelas do disco
     const rand = criarRng(303);
-    const n = Math.round(70000 * q);
+    const n = Math.round(110000 * q);
     const aR = new Float32Array(n);
     const aAng = new Float32Array(n);
     const aY = new Float32Array(n);
@@ -173,21 +173,27 @@ export class Galaxia {
       let braco = -1;
       let tam = 0.28 + rand() * 0.42;
       const sorteio = rand();
-      if (sorteio < 0.14) {
+      if (sorteio < 0.12) {
         // bojo central (com um vazio no meio, onde fica o buraco negro)
         r = 5 + Math.abs(gauss(rand)) * 15;
         a = rand() * TAU;
         y = gauss(rand) * 7 * Math.exp(-r / 16);
         c.copy(cNucleo).lerp(cDentro, rand() * 0.5);
-      } else if (sorteio < 0.86) {
-        // braços: cada um fica com a cor da sua área, mais forte na ponta
+      } else if (sorteio < 0.9) {
+        // braços: cada um fica com a cor da sua área, mais forte na ponta. Cada braço tem um miolo
+        // (estreito e forte) e um envelope (largo e mais fraco), que preenche o espaço até o vizinho
         braco = Math.floor(rand() * BRACOS);
+        const envelope = sorteio > 0.75;
         r = RAIO * (0.07 + 0.93 * Math.pow(rand(), 0.85));
-        a = anguloDoBraco(braco, r) + gauss(rand) * 0.075 * (1 - (r / RAIO) * 0.35);
-        y = gauss(rand) * 1.7 * (1 - (r / RAIO) * 0.5);
+        const largura = envelope ? 0.19 : 0.095 + 0.05 * (r / RAIO); // (rad) o braço abre para a ponta
+        a = anguloDoBraco(braco, r) + gauss(rand) * largura;
+        y = gauss(rand) * (envelope ? 2.4 : 1.7) * (1 - (r / RAIO) * 0.5);
         const fora = smoothstep(0.12, 0.75, r / RAIO + (rand() - 0.5) * 0.15);
         c.copy(cDentro).lerp(corArea(braco), fora);
-        if (rand() < 0.05) {
+        if (envelope) {
+          c.multiplyScalar(0.5);
+          tam *= 0.85;
+        } else if (rand() < 0.05) {
           c.lerp(cJovem, 0.5);
           tam *= 1.9;
         }
@@ -196,7 +202,7 @@ export class Galaxia {
         r = RAIO * 1.08 * Math.sqrt(rand());
         a = rand() * TAU;
         y = gauss(rand) * 2.6;
-        c.copy(cEntre).multiplyScalar(0.55);
+        c.copy(cEntre).multiplyScalar(0.6);
         tam *= 0.8;
       }
       aR[i] = r;
@@ -245,10 +251,10 @@ export class Galaxia {
     this.nuvens = [];
     const rn = criarRng(77);
     for (let k = 0; k < BRACOS; k++) {
-      for (let j = 0; j < 8; j++) {
-        const r = RAIO * (0.2 + 0.1 * j + (rn() - 0.5) * 0.05);
-        const a = anguloDoBraco(k, r) + (rn() - 0.5) * 0.06;
-        const s = sprite(tex.nuvens[(k + j) % tex.nuvens.length], corArea(k), 22 + rn() * 22 + r * 0.12, 0);
+      for (let j = 0; j < 12; j++) {
+        const r = RAIO * (0.18 + 0.068 * j + (rn() - 0.5) * 0.04);
+        const a = anguloDoBraco(k, r) + gauss(rn) * 0.06;
+        const s = sprite(tex.nuvens[(k + j) % tex.nuvens.length], corArea(k), 24 + rn() * 22 + r * 0.16, 0);
         s.position.set(Math.cos(a) * r, (rn() - 0.5) * 2, Math.sin(a) * r);
         s.material.rotation = rn() * TAU;
         s.userData = { k, r, op: 0.06 + rn() * 0.05 };

@@ -6,7 +6,8 @@
  *   constelacao  — o desenho das estrelas (cerebro, livro, engrenagem, pulpito, orion, codigo, rei, notas)
  *   ceu          — nome da constelação, escrito embaixo da projeção
  *   texto        — os parágrafos: o 1° fica à esquerda da projeção e os outros à direita, com a foto
- *                  (se não couber, a letra diminui e a foto encolhe). No celular vão todos juntos,
+ *                  (se não couber, a letra diminui, a foto encolhe e, se preciso, mais parágrafos
+ *                  vão para a esquerda). No celular vão todos juntos,
  *                  cortados, com "Ler tudo"
  *   foto         — caminho da foto (null: aparece o espaço reservado). Pode ser deitada ou em pé:
  *                  o quadro se ajusta sozinho
@@ -72,8 +73,13 @@ window.EXTRAS = [
     nome: 'Programação',
     constelacao: 'codigo',
     ceu: 'Constelação do Código',
-    texto: ['Texto sobre a programação fora da escola: cursos e projetos.', 'Um destaque, uma conquista ou o que aprendeu com ela.'],
-    foto: null,
+    texto: [
+      'A programação sempre esteve ligada à minha vontade de criar, experimentar e transformar ideias em soluções. Desde pequeno desenvolvo projetos por conta própria, explorando diferentes possibilidades e buscando aprender novas ferramentas conforme os desafios aparecem. Com apenas 13 anos, por exemplo, já estava apresentando um aplicativo desenvolvido por mim na CDL, uma experiência que marcou o início de uma relação ainda mais prática com a tecnologia.',
+      'Ao longo dos anos, busquei ampliar meus conhecimentos por meio de cursos de desenvolvimento de jogos, aplicativos e Python, além da formação em Análise de Sistemas, na qual tive contato com tecnologias como JavaScript, SQL, Node.js e Prisma. Gosto especialmente de trabalhar com animações e experiências interativas, mas também procuro desenvolver soluções completas, explorando diferentes áreas do desenvolvimento e até buscando transformar meus projetos em produtos que possam ser comercializados.',
+      'Também participo de hackathons e competições de tecnologia, experiências que me desafiam a pensar rápido, trabalhar em equipe e encontrar soluções para problemas reais. Entre essas experiências, conquistei uma medalha no Creative and Tech Challenge de 2026 e avancei até a segunda fase da Olimpíada Brasileira de Informática (OBI).',
+      'Para mim, programar vai muito além de escrever código. É ter uma ideia, encontrar os meios para tirá-la do papel e enfrentar os problemas que surgem no caminho. Gosto da possibilidade de começar com uma página em branco e terminar com algo que antes só existia na minha cabeça.',
+    ],
+    foto: 'imagens/extras/programacao.jpg',
   },
   {
     id: 'xadrez',

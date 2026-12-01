@@ -1242,7 +1242,19 @@ function iniciarExtras() {
     })(ini);
   }
   const palavrasHTML = (texto, ini = 0) => String(texto || '').split(/\s+/).filter(Boolean).map((p, i) => `<span class="ex-palavra" style="--i:${ini + i}">${esc(p)}</span>`).join(' ');
-  function palavras(no, texto) { no.innerHTML = palavrasHTML(texto); }
+  // parágrafos com as palavras numeradas em sequência (entram uma depois da outra)
+  const blocos = (lst) => { let n = 0; return lst.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join(''); };
+  // textos compridos: as palavras entram mais rápido, para o texto todo aparecer em ~1,5 s
+  const ritmo = (no) => no.style.setProperty('--passo', `${Math.min(22, 1500 / Math.max(1, no.querySelectorAll('.ex-palavra').length)).toFixed(1)}ms`);
+  // computador: os primeiros `corte` parágrafos à esquerda da projeção, o resto à direita
+  let textosAtuais = [], corteAtual = 0;
+  function distribuir(corte) {
+    corteAtual = corte;
+    el.t1.innerHTML = blocos(textosAtuais.slice(0, corte));
+    el.t2.innerHTML = blocos(textosAtuais.slice(corte));
+    ritmo(el.t1);
+    ritmo(el.t2);
+  }
 
   // celular: os dois parágrafos juntos, cortados; "Ler tudo" abre uma caixa com o texto inteiro e a foto
   const esq = palco.querySelector('.ex-esq'), dir = palco.querySelector('.ex-dir');
@@ -1289,15 +1301,36 @@ function iniciarExtras() {
     }
     return k;
   }
-  function caber() {
+  // Se nem com a letra menor cabe, um parágrafo passa da direita para a esquerda (só quando o texto
+  // troca: `redistribuir`; ao redimensionar, só ajusta a letra, para as palavras não entrarem de novo)
+  function caber(redistribuir = false) {
     esq.classList.remove(...NIVEIS);
     dir.classList.remove(...NIVEIS);
-    if (W <= 860) return;
+    const n = textosAtuais.filter(Boolean).length;
+    if (W <= 860) { if (redistribuir) distribuir(1); return; } // no celular os textos vão em .ex-cel
     const cx = palco.getBoundingClientRect(), t = tele.getBoundingClientRect();
     const topo = Math.max(84, (menu ? menu.getBoundingClientRect().bottom - cx.top : 0) + 14);
     const teleTopo = t.top - cx.top + t.width * 0.41 - 14; // o desenho do telescópio começa a ~41% da caixa
-    const kDir = nivelar(dir, 2 * (H / 2 - topo));
-    nivelar(esq, 2 * Math.min(H / 2 - topo, teleTopo - H / 2), kDir - 1);
+    const livreDir = 2 * (H / 2 - topo), livreEsq = 2 * Math.min(H / 2 - topo, teleTopo - H / 2);
+    const ajustar = () => {
+      const kDir = nivelar(dir, livreDir);
+      const kEsq = nivelar(esq, livreEsq, kDir - 1);
+      // quanto passa (≤ 0: cabe) e o quanto a letra precisou diminuir
+      return { sobra: Math.max(dir.offsetHeight - livreDir, esq.offsetHeight - livreEsq), nivel: Math.max(kDir, kEsq) };
+    };
+    if (!redistribuir) { ajustar(); return; }
+    // de todas as divisões, a que cabe com a letra maior (no empate, mais texto à direita);
+    // se nenhuma cabe, a que passa menos
+    let melhor = null;
+    for (let corte = 1; corte <= Math.max(1, n - 1); corte++) {
+      distribuir(corte);
+      const r = ajustar(), cabe = r.sobra <= 0;
+      if (cabe && r.nivel === 0) return;
+      const ganha = !melhor || (cabe && (!melhor.cabe || r.nivel < melhor.nivel)) || (!cabe && !melhor.cabe && r.sobra < melhor.sobra);
+      if (ganha) melhor = { corte, cabe, ...r };
+    }
+    if (melhor.corte !== corteAtual) distribuir(melhor.corte);
+    ajustar();
   }
 
   let mostrado = -1;
@@ -1312,15 +1345,11 @@ function iniciarExtras() {
     el.legenda.innerHTML = `<b>${esc(x.ceu || '')}</b> · ${f.principais} estrelas principais`;
     const textos = x.texto || [];
     const troca = () => {
-      palavras(el.t1, textos[0]);
-      // parágrafos com as palavras numeradas em sequência (entram uma depois da outra)
-      const blocos = (lst) => { let n = 0; return lst.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join(''); };
-      el.t2.innerHTML = blocos(textos.slice(1));
+      textosAtuais = textos;
       cel.innerHTML = blocos(textos);
-      // textos compridos: as palavras entram mais rápido, para o texto todo aparecer em ~1,5 s
-      for (const no of [el.t1, el.t2, cel]) no.style.setProperty('--passo', `${Math.min(22, 1500 / Math.max(1, no.querySelectorAll('.ex-palavra').length)).toFixed(1)}ms`);
+      ritmo(cel);
       conferirMais();
-      caber();
+      caber(true);
       el.t1.classList.remove('ex-saindo');
       el.t2.classList.remove('ex-saindo');
       cel.classList.remove('ex-saindo');

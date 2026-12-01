@@ -154,7 +154,7 @@ let vistaAtual = 'inclinada';
 function distanciaVisao(elev = VISTAS[vistaAtual]()) {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const tanH = tanV * camera.aspect;
-  const R = RAIO * 1.08;
+  const R = RAIO * 1.16; // (as pontas dos braços mais compridos passam do RAIO)
   return Math.max(R * 1.5, (R * 1.1) / tanH, (R * (Math.abs(Math.sin(elev)) + 0.46)) / tanV);
 }
 const CENTRO = new THREE.Vector3();

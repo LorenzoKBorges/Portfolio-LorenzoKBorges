@@ -166,11 +166,24 @@ export class Galaxia {
     const cEntre = new THREE.Color('#8f78d8');
     const cJovem = new THREE.Color('#ffffff');
     const c = new THREE.Color();
+    // A borda não é um círculo: cada braço tem um comprimento, as pontas se desfazem aos poucos, a
+    // poeira entre os braços tem um contorno ondulado e alguns aglomerados fracos ficam soltos por fora
+    const rb = criarRng(55);
+    // (os braços ímpares têm a atividade mais longe do núcleo, então nunca ficam curtos demais)
+    const comprimento = Array.from({ length: BRACOS }, (_, k) => (k % 2 ? 1.02 : 0.9) + rb() * 0.32);
+    const ondas = [[2, 0.1], [3, 0.08], [5, 0.05], [8, 0.03]].map(([f, amp]) => [f, amp, rb() * TAU]);
+    const borda = (ang) => 1 + ondas.reduce((soma, [f, amp, fase]) => soma + amp * Math.sin(f * ang + fase), 0);
+    const satelites = Array.from({ length: 4 }, () => {
+      const ang = rb() * TAU;
+      const d = RAIO * (1.22 + rb() * 0.3) * borda(ang);
+      return [Math.cos(ang) * d, Math.sin(ang) * d, 4 + rb() * 5];
+    });
     for (let i = 0; i < n; i++) {
       let r;
       let a;
       let y;
       let braco = -1;
+      let apagar = 1; // perto das bordas as estrelas ficam mais fracas
       let tam = 0.28 + rand() * 0.42;
       const sorteio = rand();
       if (sorteio < 0.12) {
@@ -184,7 +197,10 @@ export class Galaxia {
         // (estreito e forte) e um envelope (largo e mais fraco), que preenche o espaço até o vizinho
         braco = Math.floor(rand() * BRACOS);
         const envelope = sorteio > 0.75;
-        r = RAIO * (0.07 + 0.93 * Math.pow(rand(), 0.85));
+        const L = RAIO * comprimento[braco];
+        r = L * (0.07 + 0.93 * Math.pow(rand(), 0.85));
+        if (rand() < 0.14) r *= 1 + Math.abs(gauss(rand)) * 0.16; // algumas passam da ponta
+        apagar = 1 - 0.7 * smoothstep(L * 0.7, L * 1.2, r); // e a ponta vai apagando (sem um fim reto)
         const largura = envelope ? 0.19 : 0.095 + 0.05 * (r / RAIO); // (rad) o braço abre para a ponta
         a = anguloDoBraco(braco, r) + gauss(rand) * largura;
         y = gauss(rand) * (envelope ? 2.4 : 1.7) * (1 - (r / RAIO) * 0.5);
@@ -197,18 +213,29 @@ export class Galaxia {
           c.lerp(cJovem, 0.5);
           tam *= 1.9;
         }
-      } else {
-        // poeira de estrelas fracas entre os braços
-        r = RAIO * 1.08 * Math.sqrt(rand());
+      } else if (sorteio < 0.985) {
+        // poeira de estrelas fracas entre os braços: rareia aos poucos para fora (perfil exponencial)
+        // e o contorno é ondulado
         a = rand() * TAU;
+        r = Math.max(6 + rand() * 10, RAIO * 0.36 * -Math.log(1 - rand() * 0.96) * borda(a));
         y = gauss(rand) * 2.6;
         c.copy(cEntre).multiplyScalar(0.6);
         tam *= 0.8;
+      } else {
+        // aglomerados fracos soltos do lado de fora
+        const [sx, sz, raio] = satelites[Math.floor(rand() * satelites.length)];
+        const px = sx + gauss(rand) * raio;
+        const pz = sz + gauss(rand) * raio;
+        r = Math.hypot(px, pz);
+        a = Math.atan2(pz, px);
+        y = gauss(rand) * raio * 0.5;
+        c.copy(cEntre).lerp(cDentro, rand() * 0.5).multiplyScalar(0.75);
+        tam *= 0.9;
       }
       aR[i] = r;
       aAng[i] = a;
       aY[i] = y;
-      const b = 0.55 + rand() * 0.7;
+      const b = (0.55 + rand() * 0.7) * apagar;
       aCor.set([c.r * b, c.g * b, c.b * b], i * 3);
       aTam[i] = tam;
       aSem[i] = rand();
@@ -241,7 +268,7 @@ export class Galaxia {
           tam = aTam * (1.0 + d * 0.35);
           alfa = uOpac * (0.85 + 0.15 * sin(uT * 2.0 + aSem * 50.0));
           // nascendo: as estrelas aparecem do centro para fora
-          alfa *= smoothstep(aR - 25.0, aR, uEntrada * ${(RAIO * 1.25).toFixed(1)});
+          alfa *= smoothstep(aR - 25.0, aR, uEntrada * ${(RAIO * 1.6).toFixed(1)});
         `,
       })
     );
@@ -252,7 +279,7 @@ export class Galaxia {
     const rn = criarRng(77);
     for (let k = 0; k < BRACOS; k++) {
       for (let j = 0; j < 12; j++) {
-        const r = RAIO * (0.18 + 0.068 * j + (rn() - 0.5) * 0.04);
+        const r = RAIO * comprimento[k] * (0.18 + 0.064 * j + (rn() - 0.5) * 0.04);
         const a = anguloDoBraco(k, r) + gauss(rn) * 0.06;
         const s = sprite(tex.nuvens[(k + j) % tex.nuvens.length], corArea(k), 24 + rn() * 22 + r * 0.16, 0);
         s.position.set(Math.cos(a) * r, (rn() - 0.5) * 2, Math.sin(a) * r);
@@ -290,7 +317,7 @@ export class Galaxia {
     this.u.uT.value = t;
     this.u.uEntrada.value = entrada;
     const algum = this.u.uAlgum.value;
-    const nascer = (r) => smoothstep(r - 25, r, entrada * RAIO * 1.25);
+    const nascer = (r) => smoothstep(r - 25, r, entrada * RAIO * 1.6);
     for (const s of this.nuvens) {
       const d = this.u.uDest.value[s.userData.k];
       s.material.opacity = s.userData.op * opac * nascer(s.userData.r) * (1 + d * 1.6) * (1 - algum * 0.5 * (1 - d)) * longeDaCamera(s);

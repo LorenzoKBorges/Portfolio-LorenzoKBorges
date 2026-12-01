@@ -24,7 +24,21 @@ window.FAVORITAS_AREAS = [
 ];
 
 window.FAVORITAS = [
-  { area: 'linguagens', titulo: null, ano: null },
+  {
+    area: 'linguagens',
+    titulo: 'A Ética e Desconstrução',
+    ano: '3° ano',
+    midia: [{ tipo: 'embed', src: 'https://www.youtube.com/embed/aIVkBBRHdQI' }],
+    texto: [
+      'A atividade consistiu na produção de um vídeo sobre ética e desconstrução a partir da obra A Paixão segundo G.H., de Clarice Lispector. A proposta envolveu analisar como a experiência da personagem rompe com padrões morais tradicionais, trazendo uma reflexão sobre limites éticos e liberdade individual.',
+      'O trabalho permitiu compreender como a literatura pode provocar questionamentos profundos, indo além da interpretação comum e explorando aspectos filosóficos presentes na narrativa.',
+    ],
+    links: [{ label: 'Ver no YouTube', href: 'https://www.youtube.com/watch?v=aIVkBBRHdQI' }],
+    habilidades: [
+      ['H22', 'Produzir textos técnicos de acordo com uma estrutura estabelecida.'],
+      ['H4', 'Reconhecer a pluralidade de manifestações artísticas e culturais como forma de integração entre pessoas e entre diferentes grupos sociais e étnicos.'],
+    ],
+  },
   {
     area: 'matematica',
     titulo: 'Projeto de monitoramento meteorológico',
@@ -70,7 +84,21 @@ window.FAVORITAS = [
     ],
   },
   { area: 'tecnico', titulo: null, ano: null },
-  { area: 'linguagens', titulo: null, ano: null },
+  {
+    area: 'linguagens',
+    titulo: 'Primavera nos Dentes',
+    ano: '3° ano',
+    midia: [{ tipo: 'embed', src: 'https://lorenzokborges.github.io/literaturaweb-atv-linguagens/' }],
+    texto: [
+      'A atividade consistiu na criação de um jogo interativo sobre o álbum Primavera nos Dentes, da banda Secos e Molhados, uma das leituras obrigatórias da UFSC. O jogo explorou o processo de construção e interpretação da obra, unindo literatura, música e tecnologia de forma criativa.',
+    ],
+    links: [{ label: 'Jogar em tela cheia', href: 'https://lorenzokborges.github.io/literaturaweb-atv-linguagens/' }],
+    habilidades: [
+      ['C3', 'Articular aspectos das identidades em textos e manifestações artísticas e culturais, considerando as práticas sociais e as linguagens utilizadas.'],
+      ['H15', 'Produzir trabalhos individuais e coletivos, explorando materiais e técnicas ligados ao universo das composições artísticas e de práticas corporais.'],
+      ['H16', 'Relacionar práticas corporais e artísticas à própria vida, ao convívio social e à formação de identidades.'],
+    ],
+  },
   {
     area: 'matematica',
     titulo: 'Poliedros de Platão',

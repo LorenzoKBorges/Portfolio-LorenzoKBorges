@@ -316,27 +316,39 @@ const PRIMEIRA = 5; // a primeira atividade abre 5 s depois de a galáxia aparec
 const avisoApresentacao = document.getElementById('apresentacao');
 const barraApresentacao = document.getElementById('apresentacao-barra');
 const dicaApresentacao = document.getElementById('apresentacao-d');
+const botaoAuto = document.getElementById('auto-btn');
+// Dois jeitos de ligar: Ctrl+M (17 s entre as atividades, qualquer movimento recomeça a contagem) e o
+// botão "Auto" do canto (5 s entre as atividades; mexer o mouse não atrapalha, só clique, rolagem ou tecla)
+const MODOS = {
+  ctrl: { primeira: PRIMEIRA, intervalo: DESCANSO, mouse: true, sair: ' · Ctrl+M para sair' },
+  botao: { primeira: 5, intervalo: 5, mouse: false, sair: '' },
+};
 let apresentando = false;
+let modo = MODOS.ctrl;
 let parado = 0; // segundos sem mexer
-function ligarApresentacao(sim) {
+function ligarApresentacao(sim, qual = 'ctrl') {
   apresentando = sim;
+  modo = MODOS[qual];
   parado = 0;
   avisoApresentacao.hidden = !sim;
+  botaoAuto.hidden = sim; // (ligado, o aviso faz o papel do botão: tem o "Parar")
   document.body.classList.toggle('apresentando', sim);
 }
-const mexeu = () => { parado = 0; };
+const mexeu = (e) => { if (e.type !== 'pointermove' || modo.mouse) parado = 0; };
 for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, mexeu, { passive: true, capture: true });
+botaoAuto.addEventListener('click', () => ligarApresentacao(true, 'botao'));
+document.getElementById('apresentacao-parar').addEventListener('click', () => ligarApresentacao(false));
 function passoApresentacao(dt) {
   if (!apresentando) return;
   // (a contagem só anda com a galáxia pronta e a câmera parada)
   if (!viagem && entrada >= 1) parado += dt;
-  // (antes da primeira atividade, a espera é menor)
-  const espera = focado === null ? PRIMEIRA : DESCANSO;
+  // (antes da primeira atividade, a espera pode ser menor)
+  const espera = focado === null ? modo.primeira : modo.intervalo;
   if (parado >= espera) {
     parado = 0;
     focar(focado === null ? 0 : (focado + 1) % BRACOS);
   }
-  const dica = focado === null ? 'Primeira atividade em 5 s · Ctrl+M para sair' : 'Troca a cada 17 s parado · Ctrl+M para sair';
+  const dica = (focado === null ? `Primeira atividade em ${modo.primeira} s` : `Troca a cada ${modo.intervalo} s${modo.mouse ? ' parado' : ''}`) + modo.sair;
   if (dicaApresentacao.textContent !== dica) dicaApresentacao.textContent = dica;
   barraApresentacao.style.transform = `scaleX(${Math.min(1, parado / espera).toFixed(3)})`;
 }

@@ -1955,7 +1955,7 @@ const EMPURRADOS_PELA_ONDA = [
   '.feature-row > *', '.about-text > *', '.about-doc', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
 ].join(', ');
 $('#ver-sistemas').addEventListener('click', (e) => {
-  try { sessionStorage.setItem('lkb-sistemas', '1'); } catch { /* sem armazenamento: a abertura aparece de novo */ }
+  try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.removeItem('lkb-faixa'); } catch { /* sem armazenamento: a abertura aparece de novo */ }
   if (!window.Nebulosa || !window.Nebulosa.ligada() || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
   e.preventDefault();
   pararRolagem();
@@ -1970,10 +1970,16 @@ addEventListener('pageshow', (e) => {
   // voltou pelo botão do navegador com a página guardada na memória: não precisa da marca
   if (e.persisted) try { sessionStorage.removeItem('lkb-sistemas'); } catch { /* nada */ }
 });
+// Galáxia das favoritas: por enquanto a faixa é só um link; ao voltar, o site também abre direto nela
+$('#ver-galaxia').addEventListener('click', () => {
+  try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.setItem('lkb-faixa', 'ver-galaxia'); } catch { /* nada */ }
+});
+let faixaDeVolta = 'ver-sistemas';
+try { faixaDeVolta = sessionStorage.getItem('lkb-faixa') || faixaDeVolta; sessionStorage.removeItem('lkb-faixa'); } catch { /* nada */ }
 if (HTML.classList.contains('de-volta') && !location.hash.replace(/^#\/?/, '')) {
   // a faixa fica um pouco acima do meio da tela, longe do menu fixo
   requestAnimationFrame(() => {
-    const faixa = $('#ver-sistemas');
+    const faixa = $(`#${faixaDeVolta}`) || $('#ver-sistemas');
     window.scrollTo({ top: faixa.getBoundingClientRect().top + scrollY - innerHeight * 0.38, behavior: 'instant' });
   });
 }

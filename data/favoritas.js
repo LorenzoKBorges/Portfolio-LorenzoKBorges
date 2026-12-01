@@ -3,7 +3,7 @@
  * Cada área tem dois braços da galáxia, um de frente para o outro, com a cor dela.
  *
  *   AREAS      — as cinco áreas, na ordem dos braços (a área 1 fica nos braços 1 e 6, a 2 nos 2 e 7...)
- *   FAVORITAS  — as atividades, na ordem dos braços (01 a 10). Por enquanto estão vazias
+ *   FAVORITAS  — as atividades, na ordem dos braços (01 a 10)
  *                (titulo: null aparece como "em breve").
  *     area        — id de uma das AREAS
  *     titulo      — nome da atividade
@@ -83,7 +83,21 @@ window.FAVORITAS = [
       ['H28', 'Associar características ou propriedades das substâncias (como solubilidade, polaridade, forças intermoleculares, acidez/basicidade ou condutividade) aos seus usos no cotidiano, na indústria ou nos sistemas biológicos.'],
     ],
   },
-  { area: 'tecnico', titulo: null, ano: null },
+  {
+    area: 'tecnico',
+    titulo: 'SA: maquete dos componentes',
+    ano: '2° ano',
+    midia: [{ tipo: 'img', src: 'imagens/maquete-componentes.jpg', alt: 'Montando a maquete com uma placa-mãe de verdade sobre a mesa' }],
+    texto: [
+      'A SA, ou sistema de aprendizagem, é um método usado em Fundamentos de TI em que temos que fazer um projeto ou trabalho. No 1° trimestre de 2025, a SA foi montar uma maquete de algum hardware presente na placa-mãe.',
+      'Gosto de aprender sobre os componentes e, como no 2° trimestre eu fui para a turma B, acabei fazendo duas maquetes: uma com o grupo da A, sobre as entradas da placa-mãe, e outra com amigos que eu já conhecia da B, sobre a ponte norte.',
+    ],
+    habilidades: [
+      ['H3', 'Arquitetura e Hardware. Identificar componentes físicos de computadores (processadores, memórias, armazenamento, periféricos), suas funções e especificações técnicas.'],
+      ['H16', 'Sistemas Operacionais. Instalar, configurar e gerenciar sistemas operacionais (Windows e Linux), além de administrar sistemas de arquivos, usuários e permissões.'],
+      ['H19', 'Redes de Computadores. Compreender topologias, modelos de referência (OSI e TCP/IP), endereçamento IP e configuração básica de dispositivos e serviços de rede.'],
+    ],
+  },
   {
     area: 'linguagens',
     titulo: 'Primavera nos Dentes',
@@ -145,5 +159,14 @@ window.FAVORITAS = [
       ['H25', 'Identificar matérias-primas e etapas de transformação, descrevendo processos físicos, químicos e/ou biológicos.'],
     ],
   },
-  { area: 'tecnico', titulo: null, ano: null },
+  {
+    area: 'tecnico',
+    titulo: 'Hackathon Tech SC · NSC',
+    ano: '3° ano',
+    midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHaJSZi0_M/3G_fZEtHD3Q8ICoJ1kW25g/view?embed' }],
+    texto: [
+      'A atividade consistiu na participação em um hackathon interdisciplinar, a partir de um desafio proposto pela Tech SC, da NSC. O projeto integrou conhecimentos de Implementação, Manutenção e Testes de Sistemas na elaboração de uma solução para aproximar a empresa do público jovem. A experiência estimulou a criatividade, a colaboração e a aplicação prática dos conhecimentos técnicos.',
+    ],
+    links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHaJSZi0_M/3G_fZEtHD3Q8ICoJ1kW25g/view' }],
+  },
 ];

@@ -576,6 +576,28 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
   .vs-meta { font-size: 9px; letter-spacing: 0; }
 }
 
+/* ------------------------------------------------- faixa "ver galáxia das favoritas" */
+/* Igual à dos sistemas solares, inclinada para o outro lado, entre as matérias técnicas e os destaques */
+.ver-galaxia { transform: rotate(1.8deg) scale(1.03); margin: clamp(40px, 6vw, 80px) 0 clamp(70px, 9vw, 120px); background: var(--wine); }
+.ver-galaxia:hover { background: #4a1d52; }
+.ver-galaxia:hover .vs-seta { color: var(--wine); }
+/* mini galáxia: dez braços (as cores das áreas) girando num disco inclinado */
+.vg-galaxia { width: clamp(92px, 11vw, 140px); aspect-ratio: 2 / 1; perspective: 600px; display: grid; place-items: center; }
+.vg-galaxia i {
+  display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; transform: rotateX(64deg);
+  background:
+    radial-gradient(circle, #fff 0 6%, rgba(255, 230, 246, .8) 12%, transparent 30%),
+    repeating-conic-gradient(from 0deg, #f39be6 0 7deg, transparent 7deg 18deg, #ffcf8f 18deg 25deg, transparent 25deg 36deg, #7fc2ff 36deg 43deg, transparent 43deg 54deg, #74e6d2 54deg 61deg, transparent 61deg 72deg, #b98cff 72deg 79deg, transparent 79deg 90deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, rgba(0, 0, 0, .55) 50%, transparent 70%);
+  mask: radial-gradient(circle, #000 20%, rgba(0, 0, 0, .55) 50%, transparent 70%);
+  filter: blur(1.5px) drop-shadow(0 0 6px rgba(243, 155, 230, .6));
+  animation: vg-gira 14s linear infinite;
+}
+@keyframes vg-gira { from { transform: rotateX(64deg) rotateZ(0); } to { transform: rotateX(64deg) rotateZ(360deg); } }
+html.lite .vg-galaxia i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vg-galaxia i { animation: none; } }
+@media (max-width: 640px) { .vg-galaxia { width: 54px; } }
+
 /* ----------------------------------------------------------------- seções */
 
 .section { max-width: var(--max); margin: 0 auto; padding: clamp(90px, 12vw, 160px) var(--gutter) 0; }

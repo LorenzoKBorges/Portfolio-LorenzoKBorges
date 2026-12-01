@@ -142,7 +142,7 @@ const PORTFOLIO = {
       desc: 'Literatura, redação, produção audiovisual e inglês.',
       atividades: [
         {
-          titulo: 'Trabalho de Literatura',
+          titulo: 'A Ética e Desconstrução',
           tag: 'Produção Audiovisual',
           area: 'Literatura',
           texto: [

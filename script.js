@@ -1223,7 +1223,7 @@ function iniciarExtras() {
     E = { x: P.x + Math.cos(a) * 94 * esc, y: P.y + Math.sin(a) * 94 * esc };
     if (!celular && palco.classList.contains('ex-aberto')) abrir(false);
     conferirMais();
-    caber();
+    if (textosAtuais.length) caber(true);
   }
 
   // ---- os textos se reorganizam
@@ -1301,36 +1301,56 @@ function iniciarExtras() {
     }
     return k;
   }
-  // Se nem com a letra menor cabe, um parágrafo passa da direita para a esquerda (só quando o texto
-  // troca: `redistribuir`; ao redimensionar, só ajusta a letra, para as palavras não entrarem de novo)
+  // Os dois lados ocupam a faixa livre entre o menu e o telescópio (à esquerda) ou o pé da tela (à
+  // direita): centrados na tela quando cabem, empurrados para dentro da faixa quando não. De todas as
+  // divisões dos parágrafos, fica a que cabe com a letra maior. A escolha é guardada por atividade e
+  // tamanho de tela, para o texto não mudar de arrumação a cada visita.
+  const escolhas = {};
+  function faixas() {
+    const cx = palco.getBoundingClientRect(), t = tele.getBoundingClientRect();
+    const topo = Math.max(84, (menu ? menu.offsetTop + menu.offsetHeight : 0) + 14);
+    const teleTopo = t.top - cx.top + t.width * 0.28 - 16; // o tubo inclinado sobe até ~28% da caixa
+    return { esq: [topo, teleTopo], dir: [topo, H - 16] };
+  }
+  function posicionar(col, [ini, fim]) {
+    const h = col.offsetHeight;
+    col.style.transform = 'none';
+    col.style.top = `${Math.round(Math.max(ini, Math.min(H / 2 - h / 2, fim - h)))}px`;
+  }
   function caber(redistribuir = false) {
     esq.classList.remove(...NIVEIS);
     dir.classList.remove(...NIVEIS);
-    const n = textosAtuais.filter(Boolean).length;
-    if (W <= 860) { if (redistribuir) distribuir(1); return; } // no celular os textos vão em .ex-cel
-    const cx = palco.getBoundingClientRect(), t = tele.getBoundingClientRect();
-    const topo = Math.max(84, (menu ? menu.getBoundingClientRect().bottom - cx.top : 0) + 14);
-    const teleTopo = t.top - cx.top + t.width * 0.28 - 16; // o tubo inclinado sobe até ~28% da caixa
-    const livreDir = 2 * (H / 2 - topo), livreEsq = 2 * Math.min(H / 2 - topo, teleTopo - H / 2);
+    if (W <= 860) { // no celular os textos vão juntos em .ex-cel e a posição vem do CSS
+      for (const col of [esq, dir]) { col.style.top = ''; col.style.transform = ''; }
+      if (redistribuir) distribuir(1);
+      return;
+    }
+    const f = faixas(), livreEsq = f.esq[1] - f.esq[0], livreDir = f.dir[1] - f.dir[0];
     const ajustar = () => {
       const kDir = nivelar(dir, livreDir);
       const kEsq = nivelar(esq, livreEsq, kDir - 1);
-      // quanto passa (≤ 0: cabe) e o quanto a letra precisou diminuir
       return { sobra: Math.max(dir.offsetHeight - livreDir, esq.offsetHeight - livreEsq), nivel: Math.max(kDir, kEsq) };
     };
-    if (!redistribuir) { ajustar(); return; }
-    // de todas as divisões, a que cabe com a letra maior (no empate, mais texto à direita);
-    // se nenhuma cabe, a que passa menos
-    let melhor = null;
-    for (let corte = 1; corte <= Math.max(1, n - 1); corte++) {
-      distribuir(corte);
-      const r = ajustar(), cabe = r.sobra <= 0;
-      if (cabe && r.nivel === 0) return;
-      const ganha = !melhor || (cabe && (!melhor.cabe || r.nivel < melhor.nivel)) || (!cabe && !melhor.cabe && r.sobra < melhor.sobra);
-      if (ganha) melhor = { corte, cabe, ...r };
+    const n = textosAtuais.filter(Boolean).length;
+    const chave = `${mostrado}|${W}|${H}`;
+    if (redistribuir) {
+      if (escolhas[chave]) distribuir(escolhas[chave]);
+      else {
+        let melhor = null;
+        for (let corte = 1; corte <= Math.max(1, n - 1); corte++) {
+          distribuir(corte);
+          const r = ajustar(), cabe = r.sobra <= 0;
+          const ganha = !melhor || (cabe && (!melhor.cabe || r.nivel < melhor.nivel)) || (!cabe && !melhor.cabe && r.sobra < melhor.sobra);
+          if (ganha) melhor = { corte, cabe, ...r };
+          if (cabe && r.nivel === 0) break;
+        }
+        escolhas[chave] = melhor.corte;
+        if (melhor.corte !== corteAtual) distribuir(melhor.corte);
+      }
     }
-    if (melhor.corte !== corteAtual) distribuir(melhor.corte);
     ajustar();
+    posicionar(esq, f.esq);
+    posicionar(dir, f.dir);
   }
 
   let mostrado = -1;
@@ -1558,7 +1578,7 @@ function iniciarExtras() {
   medir();
   mostrar(0, false);
   addEventListener('resize', () => { medir(); desenhar(0); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in escolhas) delete escolhas[k]; medir(); }); // as medidas antes da fonte chegar não valem
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((es) => {
       visivel = es[es.length - 1].isIntersecting;
@@ -1935,7 +1955,7 @@ const EMPURRADOS_PELA_ONDA = [
   '.feature-row > *', '.about-text > *', '.about-doc', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
 ].join(', ');
 $('#ver-sistemas').addEventListener('click', (e) => {
-  try { sessionStorage.setItem('lkb-sistemas', '1'); } catch { /* sem armazenamento: a abertura aparece de novo */ }
+  try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.removeItem('lkb-faixa'); } catch { /* sem armazenamento: a abertura aparece de novo */ }
   if (!window.Nebulosa || !window.Nebulosa.ligada() || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
   e.preventDefault();
   pararRolagem();
@@ -1950,10 +1970,16 @@ addEventListener('pageshow', (e) => {
   // voltou pelo botão do navegador com a página guardada na memória: não precisa da marca
   if (e.persisted) try { sessionStorage.removeItem('lkb-sistemas'); } catch { /* nada */ }
 });
+// Galáxia das favoritas: por enquanto a faixa é só um link; ao voltar, o site também abre direto nela
+$('#ver-galaxia').addEventListener('click', () => {
+  try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.setItem('lkb-faixa', 'ver-galaxia'); } catch { /* nada */ }
+});
+let faixaDeVolta = 'ver-sistemas';
+try { faixaDeVolta = sessionStorage.getItem('lkb-faixa') || faixaDeVolta; sessionStorage.removeItem('lkb-faixa'); } catch { /* nada */ }
 if (HTML.classList.contains('de-volta') && !location.hash.replace(/^#\/?/, '')) {
   // a faixa fica um pouco acima do meio da tela, longe do menu fixo
   requestAnimationFrame(() => {
-    const faixa = $('#ver-sistemas');
+    const faixa = $(`#${faixaDeVolta}`) || $('#ver-sistemas');
     window.scrollTo({ top: faixa.getBoundingClientRect().top + scrollY - innerHeight * 0.38, behavior: 'instant' });
   });
 }

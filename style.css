@@ -576,6 +576,28 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
   .vs-meta { font-size: 9px; letter-spacing: 0; }
 }
 
+/* ------------------------------------------------- faixa "ver galáxia das favoritas" */
+/* Igual à dos sistemas solares, inclinada para o outro lado, entre as matérias técnicas e os destaques */
+.ver-galaxia { transform: rotate(1.8deg) scale(1.03); margin: clamp(40px, 6vw, 80px) 0 clamp(70px, 9vw, 120px); background: var(--wine); }
+.ver-galaxia:hover { background: #4a1d52; }
+.ver-galaxia:hover .vs-seta { color: var(--wine); }
+/* mini galáxia: dez braços (as cores das áreas) girando num disco inclinado */
+.vg-galaxia { width: clamp(92px, 11vw, 140px); aspect-ratio: 2 / 1; perspective: 600px; display: grid; place-items: center; }
+.vg-galaxia i {
+  display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; transform: rotateX(64deg);
+  background:
+    radial-gradient(circle, #fff 0 6%, rgba(255, 230, 246, .8) 12%, transparent 30%),
+    repeating-conic-gradient(from 0deg, #f39be6 0 7deg, transparent 7deg 18deg, #ffcf8f 18deg 25deg, transparent 25deg 36deg, #7fc2ff 36deg 43deg, transparent 43deg 54deg, #74e6d2 54deg 61deg, transparent 61deg 72deg, #b98cff 72deg 79deg, transparent 79deg 90deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, rgba(0, 0, 0, .55) 50%, transparent 70%);
+  mask: radial-gradient(circle, #000 20%, rgba(0, 0, 0, .55) 50%, transparent 70%);
+  filter: blur(1.5px) drop-shadow(0 0 6px rgba(243, 155, 230, .6));
+  animation: vg-gira 14s linear infinite;
+}
+@keyframes vg-gira { from { transform: rotateX(64deg) rotateZ(0); } to { transform: rotateX(64deg) rotateZ(360deg); } }
+html.lite .vg-galaxia i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vg-galaxia i { animation: none; } }
+@media (max-width: 640px) { .vg-galaxia { width: 54px; } }
+
 /* ----------------------------------------------------------------- seções */
 
 .section { max-width: var(--max); margin: 0 auto; padding: clamp(90px, 12vw, 160px) var(--gutter) 0; }
@@ -680,7 +702,7 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
 .ex-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 .ex-esq, .ex-dir {
-  position: absolute; top: 50%; z-index: 2; display: grid; gap: 18px; width: min(330px, 24vw);
+  position: absolute; top: 50%; z-index: 2; display: grid; gap: 18px; width: min(350px, 25vw);
   transform: translateY(-50%);
 }
 .ex-esq { left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); justify-items: start; }
@@ -726,7 +748,7 @@ html.lite .ex-palavra { animation: none; opacity: 1; transform: none; filter: no
 @media (prefers-reduced-motion: reduce) { .ex-palavra { animation: none; opacity: 1; transform: none; filter: none; } .ex-foto.troca { animation: none; } }
 
 /* o telescópio no canto */
-.ex-telescopio { position: absolute; left: clamp(8px, 3vw, 48px); bottom: clamp(8px, 2vh, 24px); width: clamp(110px, 12vw, 180px); z-index: 3; pointer-events: none; }
+.ex-telescopio { position: absolute; left: clamp(8px, 3vw, 48px); bottom: clamp(8px, 2vh, 24px); width: clamp(96px, min(12vw, 19vh), 180px); z-index: 3; pointer-events: none; }
 .ex-telescopio svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ex-telescopio path, .ex-telescopio rect, .ex-telescopio circle { fill: #11131a; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .ex-tripe path { fill: none; }

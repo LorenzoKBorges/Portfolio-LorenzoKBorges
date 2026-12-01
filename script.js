@@ -1317,6 +1317,8 @@ function iniciarExtras() {
       const blocos = (lst) => { let n = 0; return lst.filter(Boolean).map((t) => { const h = `<p>${palavrasHTML(t, n)}</p>`; n += String(t).split(/\s+/).length; return h; }).join(''); };
       el.t2.innerHTML = blocos(textos.slice(1));
       cel.innerHTML = blocos(textos);
+      // textos compridos: as palavras entram mais rápido, para o texto todo aparecer em ~1,5 s
+      for (const no of [el.t1, el.t2, cel]) no.style.setProperty('--passo', `${Math.min(22, 1500 / Math.max(1, no.querySelectorAll('.ex-palavra').length)).toFixed(1)}ms`);
       conferirMais();
       caber();
       el.t1.classList.remove('ex-saindo');

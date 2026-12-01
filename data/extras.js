@@ -91,7 +91,12 @@ window.EXTRAS = [
     nome: 'Piano',
     constelacao: 'notas',
     ceu: 'Constelação das Notas',
-    texto: ['Texto sobre o piano: desde quando toca e o que gosta de tocar.', 'Um destaque, uma conquista ou o que aprendeu com ele.'],
-    foto: null,
+    texto: [
+      'O piano entrou na minha vida através da minha mãe, professora de música, que me ensinou os primeiros passos nesse universo. Desde então, tornou-se meu hobby mais tranquilo e uma das minhas formas favoritas de encontrar equilíbrio em meio à rotina.',
+      'Diferentemente de atividades como o xadrez, a robótica e a programação, nas quais estou constantemente buscando soluções e planejando os próximos passos, o piano me proporciona uma espécie de silêncio interno. Mesmo exigindo concentração, leitura de partituras e coordenação, é uma das poucas atividades em que consigo me desligar das preocupações externas e simplesmente me deixar conduzir pela música.',
+      'Além do aspecto artístico, reconheço no piano um importante exercício cognitivo. A leitura musical, a memória, a coordenação motora e a atenção simultânea estimulam diferentes capacidades que também contribuem para minha concentração em outras atividades.',
+      'Mais do que aprender músicas ou desenvolver técnica, encontrei no piano uma forma de desacelerar, organizar meus pensamentos e reservar alguns minutos de tranquilidade para mim.',
+    ],
+    foto: 'imagens/extras/piano.jpg',
   },
 ];

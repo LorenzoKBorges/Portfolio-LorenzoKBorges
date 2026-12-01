@@ -716,7 +716,7 @@ html.lite .vs-orbita, html.lite .vs-orbita b { animation: none; }
 .ex-legenda b { color: var(--sand); font-weight: 500; }
 
 /* os textos "se organizam": as palavras entram uma a uma, saindo do borrão */
-.ex-palavra { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(5px); animation: ex-palavra .6s var(--ease) forwards; animation-delay: calc(var(--i) * 22ms); }
+.ex-palavra { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(5px); animation: ex-palavra .6s var(--ease) forwards; animation-delay: calc(var(--i) * var(--passo, 22ms)); /* --passo: script.js, para o texto todo entrar em ~1,5 s */ }
 @keyframes ex-palavra { to { opacity: 1; transform: none; filter: none; } }
 .ex-saindo { transition: opacity .18s ease, filter .18s ease; opacity: 0; filter: blur(4px); }
 .ex-foto.troca { animation: ex-foto .7s var(--ease); }

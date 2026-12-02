@@ -332,6 +332,8 @@ html.lite .autoscroll-pill { display: none; }
   transition: color .2s, background .2s;
 }
 .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+/* com 8 itens no menu, em telas médias os itens ficam mais juntos para tudo caber numa linha */
+@media (max-width: 1320px) and (min-width: 1101px) { .nav-links { gap: 0; } .nav-links a { padding: 8px 10px; font-size: 13.5px; } }
 .nav-badge {
   display: flex; align-items: center; gap: 8px;
   padding: 8px 14px; border-radius: 999px;
@@ -685,6 +687,8 @@ html.lite .vg-galaxia i { animation: none; }
   background: radial-gradient(circle at 30% 30%, var(--red), transparent 60%), radial-gradient(circle at 80% 80%, var(--wine), transparent 65%), var(--sand);
 }
 .feature-placeholder span { font: 800 clamp(40px, 6vw, 80px)/1 var(--display); letter-spacing: -.05em; text-transform: uppercase; color: var(--ink); mix-blend-mode: overlay; }
+.feature-media { container-type: inline-size; }
+.feature-placeholder span.longo { font-size: clamp(26px, 3vw, 44px); font-size: 10.5cqw; } /* palavra comprida (ex.: Hackathon): cabe na largura do cartão */
 .feature-body { position: relative; padding: 22px; display: grid; gap: 6px; }
 .feature-n { font: 500 12px/1 var(--mono); color: var(--tec-ink); }
 .feature h4 { font: 700 20px/1.15 var(--display); letter-spacing: -.03em; }
@@ -1027,6 +1031,47 @@ html.bn-entrando, html.bn-entrando body { cursor: progress; }
 }
 .footer-row a:hover { color: var(--tec-ink); }
 
+/* ----------------------------------------------------------------- contato (no rodapé) */
+
+.contato { position: relative; z-index: 1; display: grid; gap: 22px; max-width: 780px; margin-top: clamp(40px, 6vw, 72px); }
+.contato-frase { margin: 10px 0 0; font: 700 clamp(22px, 2.6vw, 34px)/1.1 var(--display); letter-spacing: -.03em; text-transform: uppercase; color: var(--text); }
+.contato-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.contato-acoes .btn svg { width: 18px; height: 18px; flex: none; }
+.email-linha {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0;
+  padding: 4px 4px 4px 12px; border: 1px dashed var(--line-2);
+  font: 500 12px/1.2 var(--mono); color: var(--muted);
+}
+.email-txt { overflow-wrap: anywhere; user-select: all; }
+.email-copiar {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 0; background: none; cursor: pointer;
+  font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--sand);
+}
+.email-copiar svg { width: 14px; height: 14px; }
+.email-copiar:hover { color: var(--paper); }
+.email-copiar:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+/* redes: um bloco com o ícone num quadrado, o nome da rede e o usuário */
+.redes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rede a {
+  display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 9px;
+  border: 1px solid var(--line-2); background: rgba(0, 0, 0, .45); color: var(--text);
+  transition: border-color .2s, transform .2s var(--ease), box-shadow .2s var(--ease), background .2s;
+}
+.rede-icone { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 1px solid var(--line-2); background: var(--surface-2); transition: background .2s, border-color .2s, color .2s; }
+.rede-icone svg { width: 20px; height: 20px; }
+.rede-txt { display: grid; gap: 3px; min-width: 0; }
+.rede-nome { font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.rede-user { font: 600 14px/1.2 var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rede-seta { margin-left: auto; color: var(--dim); transition: color .2s, transform .2s var(--ease); }
+.rede a:hover { border-color: var(--red); background: rgba(18, 7, 26, .8); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--wine); }
+.rede a:hover .rede-icone { background: var(--red); border-color: var(--red); color: var(--paper); }
+.rede a:hover .rede-seta { color: var(--sand); transform: translate(2px, -2px); }
+.rede a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+@media (max-width: 560px) {
+  .contato-acoes .btn { width: 100%; justify-content: center; }
+  .email-linha { width: 100%; justify-content: space-between; }
+}
+
 /* ----------------------------------------------------------------- rolagem automática */
 
 .autoscroll-pill {
@@ -1161,7 +1206,8 @@ html.bn-entrando, html.bn-entrando body { cursor: progress; }
   .footer { display: flex; flex-direction: column; }
   .footer-big { order: 1; }
   .pulsar-slot { order: 2; position: relative; left: auto; right: auto; top: auto; bottom: auto; height: 380px; margin: -10px calc(var(--gutter) * -1) -40px; }
-  .footer-row { order: 3; }
+  .contato { order: 3; margin-top: 24px; } /* o contato vem depois do pulsar */
+  .footer-row { order: 4; margin-top: 88px; } /* espaço para o olho que fica em cima do "Voltar ao topo" */
   .cert-intro { grid-template-columns: 1fr; }
   .cert-photo { max-width: 300px; margin: 0 auto 10px; }
   .cert-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }

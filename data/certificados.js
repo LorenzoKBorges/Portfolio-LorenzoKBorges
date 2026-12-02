@@ -43,7 +43,7 @@ const CERTIFICADOS = [
   { arquivo: 'mobfog-2022', cat: 'olimpiadas', titulo: '16ª Mostra Brasileira de Foguetes', org: 'MOBFOG · OBA', ano: 2022 },
 
   // ---- Cursos e tecnologia
-  { arquivo: 'creative-tech-challenge', cat: 'cursos', titulo: 'Creative and Tech Challenge · 1ª edição', org: 'SENAI Florianópolis', medalha: 'lugar2' },
+  { arquivo: 'creative-tech-challenge', cat: 'cursos', titulo: 'Creative and Tech Challenge · 1ª edição', org: 'SENAI Florianópolis', ano: 2026, medalha: 'lugar2' },
   { arquivo: 'python-senai-2025', cat: 'cursos', titulo: 'Programação em Linguagem Python', org: 'SENAI/SC · 40 horas', ano: 2025 },
   { arquivo: 'cpdi-logica-2023', cat: 'cursos', titulo: 'Introdução à Lógica de Programação', org: 'CPDI · 180 horas/aula', ano: 2023 },
   { arquivo: 'cpdi-meu-aplicativo-2022', cat: 'cursos', titulo: 'Meu AplicAtivo', org: 'CPDI · 50 horas/aula', ano: 2022 },

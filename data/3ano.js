@@ -37,7 +37,7 @@ const PROJETO_BP = {
   titulo: 'Projeto da BP · Promotora de crédito',
   tag: 'Desenvolvimento de Backend',
   texto: [
-    'Participamos de uma competição organizada pela BP, na qual liderei meu grupo a solucionar um problema baseado em uma situação real de uma promotora de créditos.',
+    'Participamos de uma competição organizada pela BP, na qual liderei meu grupo na solução de um problema baseado em uma situação real de uma promotora de crédito.',
     'Desenvolvemos um backend para atender às necessidades apresentadas, aplicando conhecimentos de programação e banco de dados, além de trabalho em equipe e resolução de problemas.'
   ],
   midia: [{ tipo: 'img', src: 'imagens/foto-bp-site.png', alt: 'Tela do projeto da BP' }],
@@ -173,7 +173,7 @@ const PORTFOLIO = {
           tag: 'A Silenciosa Ruína da Elegância Contemporânea',
           area: 'Língua Portuguesa',
           texto: [
-            'Nessa atividade, eu e meu grupo tivemos que escolher um tema para fazer um vídeo no estilo manifesto. Nós escolhemos falar sobre o decaimento da moda.',
+            'Nessa atividade, eu e meu grupo tivemos que escolher um tema para fazer um vídeo no estilo manifesto. Nós escolhemos falar sobre a decadência da moda.',
             'Falamos de como o consumismo e a produção em massa fizeram as roupas perderem o charme e comparamos, por exemplo, com a moda vintage: como vestidos e acessórios mudaram.'
           ],
           midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHLRa7V2h8/b5U1Jj4B9dMXMyhaVxdKtw/watch?embed' }],
@@ -189,7 +189,7 @@ const PORTFOLIO = {
           area: 'Redação',
           texto: [
             'Uma redação sobre o tema "Os perigos do autodiagnóstico de transtornos mentais nas redes sociais no Brasil".',
-            'Realizar essa redação me ajudou muito, com as dicas da prof. Natali, a melhorar na parte da conclusão.'
+            'Fazer essa redação, com as dicas da professora Natali, me ajudou muito a melhorar a conclusão.'
           ],
           midia: [{ tipo: 'img', src: 'imagens/os-perigos-da-au.png', alt: 'Print da redação, nota 760' }],
           habilidades: [
@@ -201,8 +201,8 @@ const PORTFOLIO = {
           tag: 'O que eu gosto, em inglês',
           area: 'Inglês',
           texto: [
-            'A atividade consistiu em escrever as coisas favoritas de diferentes áreas artísticas, como banda, filme...',
-            'Sempre é bom praticar inglês: atividades como essa fazem não perder o costume de se comunicar em outra língua.'
+            'A atividade consistiu em escrever, em inglês, sobre as minhas coisas favoritas em diferentes áreas artísticas, como bandas e filmes.',
+            'É sempre bom praticar inglês: atividades como essa ajudam a não perder o costume de se comunicar em outra língua.'
           ],
           midia: [{ tipo: 'doc', src: 'https://docs.google.com/document/d/1YJ4BYgtgcY8ZsDcVTCHs-DOE0R6t8tKqTef5zFQbtDw/preview', ratio: '4/3' }],
           links: [{ label: 'Abrir documento', href: 'https://docs.google.com/document/d/1YJ4BYgtgcY8ZsDcVTCHs-DOE0R6t8tKqTef5zFQbtDw/edit?usp=sharing' }],
@@ -257,8 +257,12 @@ const PORTFOLIO = {
           midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHFhkmpHFg/Ai0pz-1RSfhyaQLSZAFglA/view?embed', ratio: '4/5' }],
           links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHFhkmpHFg/Ai0pz-1RSfhyaQLSZAFglA/view' }],
           habilidades: [
-            ['C3', 'H15, H16, H20'],
-            ['C6', 'H39']
+            ['C3', 'Considerar o ser humano como agente de transformação dos espaços e territórios, avaliando os aspectos políticos, econômicos e sociais dessa atuação.'],
+            ['H15', 'Analisar as ações de ocupação dos diversos espaços e territórios e os efeitos nas relações do ser humano com a natureza. A análise considera os princípios geográficos de localização, distribuição, ordem, conexão e causalidade.'],
+            ['H16', 'Comparar os significados de fronteiras, de territórios e de vazio (espacial, temporal e cultural) em diferentes sociedades e períodos históricos.'],
+            ['H20', 'Analisar as relações sociais da vida cotidiana, considerando seus estilos, valores, condutas e formas de organização nos espaços.'],
+            ['C6', 'Avaliar a sociedade como um sistema complexo, estruturado sob os aspectos políticos, econômicos e sociais.'],
+            ['H39', 'Relacionar o papel das instituições sociais, políticas e econômicas (como o Estado, sindicatos, empresas e legislações) às questões e transformações do mundo do trabalho.']
           ],
           hashtags: ['História', 'PrimeiraGuerra', 'Jornalismo']
         },
@@ -291,12 +295,15 @@ const PORTFOLIO = {
           midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHDv0aqe2Q/qqF5rjinXPqr2iL1sFkJzg/view?embed' }],
           links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHDv0aqe2Q/qqF5rjinXPqr2iL1sFkJzg/view' }],
           habilidades: [
-            ['C2', 'H8, H10, H12']
+            ['C2', 'Analisar a formação de territórios e fronteiras em diferentes tempos e espaços, mediante a compreensão das relações de poder que determinam as territorialidades e o papel geopolítico dos Estados-nação.'],
+            ['H8', 'Analisar a ação dos Estados nacionais no que se refere à dinâmica dos fluxos populacionais e no enfrentamento de problemas de ordem econômico-social.'],
+            ['H10', 'Reconhecer a dinâmica da organização dos movimentos sociais e a importância da participação da coletividade na transformação da realidade histórico-geográfica.'],
+            ['H12', 'Analisar o papel da justiça como instituição na organização das sociedades.']
           ],
           hashtags: ['História', 'Imperialismo', 'Egito']
         },
         {
-          titulo: 'Relações Geopolíticas Pós WWI',
+          titulo: 'Relações Geopolíticas Pós-Primeira Guerra',
           tag: 'Relações nazi-soviéticas',
           area: 'História',
           texto: [
@@ -427,7 +434,7 @@ const PORTFOLIO = {
           tag: 'Análise de tirinha',
           area: 'Biologia',
           texto: [
-            'A atividade analisou uma tirinha que aborda o Evolucionismo de forma crítica e bem-humorada. Através da inversão de papéis, a charge questiona a ideia de evolução como sinônimo de superioridade, destacando comportamentos humanos contraditórios.',
+            'A atividade analisou uma tirinha que aborda o Evolucionismo de forma crítica e bem-humorada. Por meio da inversão de papéis, a tirinha questiona a ideia de evolução como sinônimo de superioridade, destacando comportamentos humanos contraditórios.',
             'A interpretação permitiu refletir sobre como o humor pode ser usado para provocar críticas sociais e científicas.'
           ],
           midia: [{ tipo: 'img', src: 'imagens/tirinha_sobre_evolucao.jpg', alt: 'Tirinha sobre evolução' }],

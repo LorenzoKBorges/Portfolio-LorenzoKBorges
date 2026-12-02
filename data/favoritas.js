@@ -61,7 +61,7 @@ window.FAVORITAS = [
     ano: '2° ano',
     midia: [{ tipo: 'embed', src: 'https://www.canva.com/design/DAHcgm41Yvk/uuOkkInMjfBTzwWLTOUolQ/view?embed' }],
     texto: [
-      'Após uma aula sobre este período, escolhemos um cientista da época e pesquisamos sobre ele e seu impacto na ciência, com suas teorias e as leis das órbitas planetárias. A apresentação foi feita no Canva.',
+      'Após uma aula sobre a Revolução Científica, escolhemos um cientista do período e pesquisamos sobre ele e seu impacto na ciência, com suas teorias e as leis das órbitas planetárias. A apresentação foi feita no Canva.',
     ],
     links: [{ label: 'Ver no Canva', href: 'https://www.canva.com/design/DAHcgm41Yvk/uuOkkInMjfBTzwWLTOUolQ/view' }],
   },
@@ -71,7 +71,7 @@ window.FAVORITAS = [
     ano: '2° ano',
     midia: [{ tipo: 'doc', src: 'https://docs.google.com/document/d/1QgZ67zEBYUjVY2VdnO_H6030alLbeOd43ApQf1O5aeo/preview?tab=t.0' }],
     texto: [
-      'Em trio, tivemos a missão de criar um termômetro. Tivemos a ideia de usar o princípio da dilatação térmica: quando um corpo esquenta, ele se expande. Depois da montagem, testamos e deu certo: quando o álcool que estava dentro da garrafa esquentava, o ar junto com ele também dilatava, fazendo o líquido subir.',
+      'Em trio, tivemos a missão de criar um termômetro. Tivemos a ideia de usar o princípio da dilatação térmica: quando um corpo esquenta, ele se expande. Depois da montagem, testamos e deu certo: quando o álcool que estava dentro da garrafa esquentava, o ar junto com ele também dilatava, fazendo o líquido subir pelo canudo.',
     ],
     links: [{ label: 'Ver o relatório', href: 'https://docs.google.com/document/d/1QgZ67zEBYUjVY2VdnO_H6030alLbeOd43ApQf1O5aeo/preview?tab=t.0' }],
     habilidades: [
@@ -89,7 +89,7 @@ window.FAVORITAS = [
     ano: '2° ano',
     midia: [{ tipo: 'img', src: 'imagens/maquete-componentes.jpg', alt: 'Montando a maquete com uma placa-mãe de verdade sobre a mesa' }],
     texto: [
-      'A SA, ou sistema de aprendizagem, é um método usado em Fundamentos de TI em que temos que fazer um projeto ou trabalho. No 1° trimestre de 2025, a SA foi montar uma maquete de algum hardware presente na placa-mãe.',
+      'A SA, ou Situação de Aprendizagem, é um método usado em Fundamentos de TI em que temos que fazer um projeto ou trabalho. No 1° trimestre de 2025, a SA foi montar uma maquete de algum hardware presente na placa-mãe.',
       'Gosto de aprender sobre os componentes e, como no 2° trimestre eu fui para a turma B, acabei fazendo duas maquetes: uma com o grupo da A, sobre as entradas da placa-mãe, e outra com amigos que eu já conhecia da B, sobre a ponte norte.',
     ],
     habilidades: [

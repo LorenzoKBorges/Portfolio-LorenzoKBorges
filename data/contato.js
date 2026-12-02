@@ -9,9 +9,9 @@
 window.CONTATO = {
   nome: 'Lorenzo Kurrle Borges',
   email: 'lorenzokborges2010@gmail.com',
-  telefone: null,
+  telefone: '5548991921609', // (48) 99192-1609
   instagram: 'lorenzokurrle',
   github: 'LorenzoKBorges',
-  linkedin: null,
+  linkedin: 'https://www.linkedin.com/in/lorenzo-kurrle-borges-846254438/',
   portfolioAnterior: 'https://sites.google.com/estudante.sesisenai.org.br/portflio-lorenzo-kurrle-borges/in%C3%ADcio',
 };

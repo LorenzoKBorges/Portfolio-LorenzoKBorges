@@ -69,6 +69,72 @@ function renderHome() {
   }).join('');
 }
 
+// ---------------------------------------------------------------- contato
+
+// Ícones das redes (desenhados aqui, no traço dos outros ícones do site; o do GitHub é a marca dele)
+const ICONES = {
+  email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.4 8.4 0 1 1 8 19.3z"/><path d="M9.1 8.4c.2-.3.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.5 2 2.6 2.6.2.1.4.1.5 0l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.5-.4.7-.6.4-1.4.6-2.1.3-2.6-.8-4.6-2.8-5.4-5.4-.2-.7-.1-1.5.2-2.1z" fill="currentColor" stroke="none"/></svg>',
+  contato: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5M19.5 7.5v6M16.5 10.5h6"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.3v.2M11.5 17v-6.5M11.5 13.6c0-1.9 1.1-3.1 2.7-3.1 1.5 0 2.3 1 2.3 3V17"/></svg>',
+  github: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+  copiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+};
+
+function renderContato() {
+  const c = window.CONTATO;
+  if (!c) return;
+  const tel = String(c.telefone || '').replace(/\D/g, '');
+  const assunto = encodeURIComponent('Contato pelo portfólio');
+  const oi = encodeURIComponent('Olá, Lorenzo! Vi o seu portfólio.');
+  // ações principais: e-mail, WhatsApp e salvar o contato (os dois últimos só com o telefone preenchido)
+  const acoes = [
+    `<a class="btn btn-solid" href="mailto:${esc(c.email)}?subject=${assunto}">${ICONES.email}Mandar um e-mail</a>`,
+    tel && `<a class="btn" href="https://wa.me/${tel}?text=${oi}" target="_blank" rel="noopener">${ICONES.whatsapp}Conversar no WhatsApp</a>`,
+    tel && `<a class="btn" href="contato.vcf" download="${esc(c.nome)}.vcf">${ICONES.contato}Salvar meu contato</a>`,
+    // o endereço também aparece escrito, com um botão de copiar (para quem não tem um programa de e-mail)
+    `<span class="email-linha"><span class="email-txt">${esc(c.email)}</span><button class="email-copiar" type="button" aria-label="Copiar o e-mail">${ICONES.copiar}<span>Copiar</span></button></span>`,
+  ].filter(Boolean);
+  $('#contato-acoes').innerHTML = acoes.join('');
+
+  const redes = [
+    c.instagram && { nome: 'Instagram', icone: 'instagram', texto: `@${c.instagram}`, href: `https://www.instagram.com/${encodeURIComponent(c.instagram)}/` },
+    c.linkedin && { nome: 'LinkedIn', icone: 'linkedin', texto: c.nome, href: c.linkedin },
+    c.github && { nome: 'GitHub', icone: 'github', texto: c.github, href: `https://github.com/${encodeURIComponent(c.github)}` },
+  ].filter(Boolean);
+  $('#redes').innerHTML = redes.map((r) => `
+    <li class="rede">
+      <a href="${esc(r.href)}" target="_blank" rel="noopener" aria-label="${esc(r.nome)}: ${esc(r.texto)}">
+        <span class="rede-icone" aria-hidden="true">${ICONES[r.icone]}</span>
+        <span class="rede-txt"><span class="rede-nome">${esc(r.nome)}</span><span class="rede-user">${esc(r.texto)}</span></span>
+        <span class="rede-seta" aria-hidden="true">↗</span>
+      </a>
+    </li>`).join('');
+
+  const anterior = $('#portfolio-anterior');
+  if (c.portfolioAnterior) anterior.href = c.portfolioAnterior;
+  else anterior.remove();
+
+  const copiar = $('.email-copiar');
+  copiar.addEventListener('click', async () => {
+    const rotulo = copiar.querySelector('span');
+    try {
+      await navigator.clipboard.writeText(c.email);
+      rotulo.textContent = 'Copiado!';
+    } catch {
+      // sem acesso à área de transferência: seleciona o endereço para a pessoa copiar
+      const sel = getSelection();
+      const r = document.createRange();
+      r.selectNodeContents($('.email-txt'));
+      sel.removeAllRanges();
+      sel.addRange(r);
+      rotulo.textContent = 'Selecionado';
+    }
+    setTimeout(() => { rotulo.textContent = 'Copiar'; }, 1800);
+  });
+}
+
 // ---------------------------------------------------------------- certificados
 
 function renderCertificados() {
@@ -619,7 +685,7 @@ const PORTAL = (() => {
   // o que quebra: os blocos de conteúdo que estão na tela
   const QUEBRAVEIS = [
     '.section-head > *', '.about-text > :not(.about-tags)', '.about-tags li', '.about-doc',
-    '.track', '.feature', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
+    '.track', '.feature', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.contato-cab', '.contato-acoes > *', '.rede', '.footer-row',
     '.ver-sistemas', '.hero-foot', '.hero-stats',
   ].join(', ');
   let pecas = [];
@@ -1937,6 +2003,7 @@ desenharEstrelas();
 criarPiscantes();
 renderHome();
 renderCertificados();
+renderContato();
 iniciarExtras();
 decorarPlanta();
 route();
@@ -1952,7 +2019,7 @@ if (!HTML.classList.contains('intro')) {
 // quando ela cobre tudo, abre sistemas.html (que começa coberta pela mesma nebulosa)
 const EMPURRADOS_PELA_ONDA = [
   '.nav', '.hero-stage > *', '.hero-foot > *', '.hero-stats', '.ver-sistemas', '.section-head > *', '.track',
-  '.feature-row > *', '.about-text > *', '.about-doc', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.footer-row',
+  '.feature-row > *', '.about-text > *', '.about-doc', '.cert-intro > *', '.cert-filters', '.cert-card', '.footer-big', '.contato', '.footer-row',
 ].join(', ');
 $('#ver-sistemas').addEventListener('click', (e) => {
   try { sessionStorage.setItem('lkb-sistemas', '1'); sessionStorage.removeItem('lkb-faixa'); } catch { /* sem armazenamento: a abertura aparece de novo */ }
